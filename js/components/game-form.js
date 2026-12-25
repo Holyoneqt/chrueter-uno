@@ -5,7 +5,7 @@ import { createSubmitHandler } from '../utils/forms.js';
 import { createButton } from './button.js';
 import { createColorPicker } from './color-picker.js';
 import { createFormError } from './form-error.js';
-import { createTextField } from './text-field.js';
+import { createRequiredField } from './required-field.js';
 
 /**
  * Asks for the details of a new game. `onSubmit` gets `{ name, playerName, color }`
@@ -53,18 +53,4 @@ export function createGameForm({ onSubmit }) {
   );
 
   return { element, focus: () => nameField.input.focus() };
-}
-
-/** A text field that checks itself for an empty value. */
-function createRequiredField({ emptyError, ...options }) {
-  const field = createTextField({ ...options, onInput: () => field.update({ error: '' }) });
-
-  return {
-    ...field,
-    validate() {
-      const isValid = field.input.value.trim() !== '';
-      field.update({ error: isValid ? '' : emptyError });
-      return isValid;
-    },
-  };
 }

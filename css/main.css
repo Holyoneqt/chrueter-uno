@@ -5,8 +5,10 @@
 @import url('tokens.css') layer(tokens);
 @import url('base.css') layer(base);
 @import url('layout.css') layer(layout);
+@import url('components/admin-form.css') layer(components);
 @import url('components/button.css') layer(components);
 @import url('components/color-picker.css') layer(components);
+@import url('components/confirmation.css') layer(components);
 @import url('components/form-error.css') layer(components);
 @import url('components/game-card.css') layer(components);
 @import url('components/game-form.css') layer(components);
@@ -21,6 +23,7 @@
 @import url('components/text-field.css') layer(components);
 @import url('components/toast.css') layer(components);
 @import url('components/winner-banner.css') layer(components);
+@import url('views/admin.css') layer(views);
 @import url('views/game.css') layer(views);
 @import url('views/home.css') layer(views);
 @import url('utilities.css') layer(utilities);

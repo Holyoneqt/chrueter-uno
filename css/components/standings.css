@@ -79,15 +79,3 @@
 .standings__editor {
   flex: 1 1 100%;
 }
-
-.standings__confirm {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.standings__confirm p {
-  flex: 1 1 100%;
-  overflow-wrap: anywhere;
-}

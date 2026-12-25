@@ -21,14 +21,14 @@ export class ApiError extends Error {
 /* Games and players */
 
 export function createGame({ name, color, playerName }) {
-  return change('create_game', { p_name: name, p_color: color, p_player_name: playerName });
+  return changeAsVisitor('create_game', { p_name: name, p_color: color, p_player_name: playerName });
 }
 
 export function joinGame(code, playerName) {
-  return change('join_game', { p_code: code, p_name: playerName });
+  return changeAsVisitor('join_game', { p_code: code, p_name: playerName });
 }
 
-/** Adds a player who has no device. Only for the creator. */
+/** Adds a player who has no device. Only for the creator and the admin. */
 export function addPlayer(code, name) {
   return change('add_player', { p_code: code, p_name: name });
 }
@@ -51,6 +51,46 @@ export function saveRound(code, roundNumber, scores) {
 /** Replaces the scores of a saved round. */
 export function updateRound(code, roundNumber, scores) {
   return change('update_round', { p_code: code, p_number: roundNumber, p_scores: scores });
+}
+
+/* Admin */
+
+/** Signs in the owner of the Supabase project, who may manage and delete every game. */
+export async function signInAsAdmin({ email, password }) {
+  const client = await connect(getAdminClient);
+  const { error } = await client.auth.signInWithPassword({ email, password });
+  if (error) throw toAdminSignInError(error);
+
+  try {
+    if (!(await run(client, 'is_admin'))) throw new ApiError('not-admin');
+  } catch (error) {
+    await client.auth.signOut({ scope: 'local' });
+    throw error;
+  }
+  await liveUpdates.refresh();
+}
+
+/** Asks the database, because a remembered account may no longer be the admin. */
+export async function isSignedInAsAdmin() {
+  const client = await findSignedInAdminClient();
+  if (!client) return false;
+
+  const isAdmin = await run(client, 'is_admin');
+  if (!isAdmin) await signOutAdmin();
+  return isAdmin;
+}
+
+/** Afterwards this browser is the same visitor as before. */
+export async function signOutAdmin() {
+  const client = await connect(getAdminClient);
+  const { error } = await client.auth.signOut({ scope: 'local' });
+  if (error) throw new ApiError(error.status ? 'unexpected' : 'connection-failed', error);
+  await liveUpdates.refresh();
+}
+
+/** Deletes a game with its players and rounds. Only for the admin. */
+export function deleteGame(code) {
+  return change('delete_game', { p_code: code });
 }
 
 /* Live updates */
@@ -92,7 +132,7 @@ const startListening = once(() => {
   });
   window.addEventListener('online', () => liveUpdates.refresh());
 
-  getClient().then(
+  getVisitorClient().then(
     (client) =>
       client
         .channel('games')
@@ -108,39 +148,67 @@ const startListening = once(() => {
 
 /* Supabase */
 
-const getClient = once(async () => {
-  const { createClient } = await import(LIBRARY_URL);
-  return createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { storageKey: getStorageKey() } });
-});
+// The admin's account is kept apart from the visitor's, which can't be recovered once it is replaced.
+const getVisitorClient = once(() => createSupabaseClient('visitor'));
+const getAdminClient = once(() => createSupabaseClient('admin'));
 
-/** Adding ?visitor=anna to the address acts as another person, to try the app alone. */
-function getStorageKey() {
-  const testVisitor = new URLSearchParams(window.location.search).get('visitor');
-  return testVisitor ? `chrueter-uno.visitor.${testVisitor}` : 'chrueter-uno.visitor';
+async function createSupabaseClient(role) {
+  const { createClient } = await import(LIBRARY_URL);
+  return createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { storageKey: getStorageKey(role) },
+  });
 }
 
-async function call(functionName, parameters) {
-  const client = await getClient().catch((error) => {
+/** Adding ?visitor=anna to the address acts as another person, to try the app alone. */
+function getStorageKey(role) {
+  const testVisitor = new URLSearchParams(window.location.search).get('visitor');
+  return testVisitor ? `chrueter-uno.${role}.${testVisitor}` : `chrueter-uno.${role}`;
+}
+
+async function connect(getClient) {
+  try {
+    return await getClient();
+  } catch (error) {
     throw new ApiError('connection-failed', error);
-  });
+  }
+}
+
+async function findSignedInAdminClient() {
+  const client = await connect(getAdminClient);
+  const { data } = await client.auth.getSession();
+  return data.session ? client : null;
+}
+
+/** Calls a database function as the admin if they are signed in, or else as the visitor. */
+async function call(functionName, parameters) {
+  const client = (await findSignedInAdminClient()) ?? (await connect(getVisitorClient));
+  return run(client, functionName, parameters);
+}
+
+async function run(client, functionName, parameters) {
   const { data, error } = await client.rpc(functionName, parameters);
   if (error) throw toApiError(error);
   return data;
 }
 
-/** Changes need a visitor, and are shown on this device without waiting for the live update. */
+/** Changes are shown on this device without waiting for the live update. */
 async function change(functionName, parameters) {
-  await signIn();
-  const game = await call(functionName, parameters);
+  const result = await call(functionName, parameters);
+  await liveUpdates.refresh();
+  return result;
+}
+
+/** Creating and joining belong to the visitor, also while the admin is signed in. */
+async function changeAsVisitor(functionName, parameters) {
+  const client = await connect(getVisitorClient);
+  await signInVisitor(client);
+  const game = await run(client, functionName, parameters);
   await liveUpdates.refresh();
   return game;
 }
 
 /** Visitors get an anonymous account when they first create or join a game. The browser remembers it. */
-async function signIn() {
-  const { auth } = await getClient().catch((error) => {
-    throw new ApiError('connection-failed', error);
-  });
+async function signInVisitor({ auth }) {
   const { data } = await auth.getSession();
   if (data.session) return;
 
@@ -158,6 +226,12 @@ function toApiError(error) {
 function toSignInError(error) {
   if (error.status === 429) return new ApiError('too-many-visitors', error);
   if (error.code === 'anonymous_provider_disabled') return new ApiError('sign-in-disabled', error);
+  return new ApiError(error.status ? 'unexpected' : 'connection-failed', error);
+}
+
+function toAdminSignInError(error) {
+  if (error.status === 429) return new ApiError('too-many-attempts', error);
+  if (error.code === 'invalid_credentials') return new ApiError('wrong-credentials', error);
   return new ApiError(error.status ? 'unexpected' : 'connection-failed', error);
 }
 

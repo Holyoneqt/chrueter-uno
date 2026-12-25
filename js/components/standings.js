@@ -2,14 +2,15 @@ import { el, findByFocusKey, replaceChildrenKeepingFocus } from '../utils/dom.js
 import { getStandings, getStatus, ROUNDS_PER_GAME } from '../utils/scoring.js';
 import { formatPoints } from '../utils/text.js';
 import { createButton } from './button.js';
+import { createConfirmation } from './confirmation.js';
 import { createPanel } from './panel.js';
 import { createPlayerNameForm } from './player-name-form.js';
 
 /**
  * The ranked players of a game. Pass every new version of the game to `update`.
  *
- * With `onRename(player, name)` and `onRemove(player)`, the creator can manage
- * players until round 1 is saved. Both return promises.
+ * With `onRename(player, name)` and `onRemove(player)`, people who may manage the
+ * game can change its players until round 1 is saved. Both return promises.
  */
 export function createStandings({ onRename, onRemove }) {
   const progress = el('p', { class: 'standings__progress' });
@@ -28,7 +29,7 @@ export function createStandings({ onRename, onRemove }) {
   }
 
   function canManage() {
-    return game.isCreator && getStatus(game) === 'waiting';
+    return game.canManage && getStatus(game) === 'waiting';
   }
 
   function render() {
@@ -61,7 +62,7 @@ export function createStandings({ onRename, onRemove }) {
         hasStarted && el('span', { class: 'standings__note' }, describeRank(rank, gap, leaderCount)),
       ),
       hasStarted && el('span', { class: 'standings__total' }, total),
-      canManage() && (editor?.playerId === player.id ? editor.element : createActions(player, isMe)),
+      canManage() && (editor?.playerId === player.id ? editor.element : createActions(player)),
     );
   }
 
@@ -73,7 +74,7 @@ export function createStandings({ onRename, onRemove }) {
 
   /* Managing players */
 
-  function createActions(player, isMe) {
+  function createActions(player) {
     return el(
       'div',
       { class: 'standings__actions' },
@@ -86,7 +87,7 @@ export function createStandings({ onRename, onRemove }) {
         },
         onClick: () => openRename(player),
       }),
-      !isMe &&
+      !player.isCreator &&
         createButton({
           label: 'Remove',
           variant: 'pill',
@@ -112,24 +113,17 @@ export function createStandings({ onRename, onRemove }) {
   }
 
   function openRemove(player) {
-    const confirm = createButton({
-      label: 'Remove',
-      onClick: async () => {
+    const confirmation = createConfirmation({
+      question: `Remove ${player.name} from this game?`,
+      confirmLabel: 'Remove',
+      onConfirm: async () => {
         await onRemove(player);
         closeEditor(player);
       },
+      onCancel: () => closeEditor(player),
     });
-    openEditor(
-      player,
-      el(
-        'div',
-        { class: 'standings__confirm' },
-        el('p', {}, `Remove ${player.name} from this game?`),
-        confirm,
-        createButton({ label: 'Cancel', variant: 'link', onClick: () => closeEditor(player) }),
-      ),
-    );
-    confirm.focus();
+    openEditor(player, confirmation.element);
+    confirmation.focus();
   }
 
   function openEditor(player, content) {

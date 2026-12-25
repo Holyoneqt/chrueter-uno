@@ -57,6 +57,18 @@ alter publication supabase_realtime add table public.games, public.players, publ
 
 create schema private;
 
+-- The owner of the Supabase project. Nothing in the API can write here, so only someone who
+-- can open the project's SQL editor can name the admin; see docs/architecture.md.
+create table private.admins (
+  user_id uuid primary key references auth.users (id) on delete cascade
+);
+
+-- There can be only one.
+create unique index admins_single_row on private.admins ((true));
+
+alter table private.admins enable row level security;
+revoke all on private.admins from public, anon, authenticated;
+
 create function private.fail(error_code text) returns void
 language plpgsql set search_path = '' as $$
 begin
@@ -84,12 +96,20 @@ begin
 end;
 $$;
 
+create function private.is_admin() returns boolean
+language sql stable set search_path = '' as $$
+  select exists (select from private.admins where user_id = auth.uid());
+$$;
+
+-- For changes that only the creator and the admin may make.
 create function private.lock_own_game(p_code text) returns public.games
 language plpgsql set search_path = '' as $$
 declare
   game public.games := private.lock_game(p_code);
 begin
-  if game.creator_id is distinct from auth.uid() then perform private.fail('not-creator'); end if;
+  if game.creator_id is distinct from auth.uid() and not private.is_admin() then
+    perform private.fail('not-creator');
+  end if;
   return game;
 end;
 $$;
@@ -158,12 +178,18 @@ language sql stable set search_path = '' as $$
     'name', game.name,
     'color', game.color,
     'isCreator', coalesce(game.creator_id = auth.uid(), false),
+    'canManage', coalesce(game.creator_id = auth.uid(), false) or private.is_admin(),
+    'canDelete', private.is_admin(),
     'myPlayerId', (
       select id from public.players
       where game_code = game.code and visitor_id = auth.uid()
     ),
     'players', (
-      select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name) order by position), '[]')
+      select coalesce(jsonb_agg(jsonb_build_object(
+        'id', id,
+        'name', name,
+        'isCreator', coalesce(visitor_id = game.creator_id, false)
+      ) order by position), '[]')
       from public.players where game_code = game.code
     ),
     'rounds', (
@@ -327,6 +353,23 @@ begin
 end;
 $$;
 
+-- API: admin -----------------------------------------------------------------
+
+create function public.is_admin() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select private.is_admin();
+$$;
+
+create function public.delete_game(p_code text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  game public.games := private.lock_game(p_code);
+begin
+  if not private.is_admin() then perform private.fail('not-admin'); end if;
+  delete from public.games where code = game.code; -- its players and rounds go with it
+end;
+$$;
+
 -- Who may call what: everyone can read, signed-in visitors can change things.
 
 revoke execute on all functions in schema public from public, anon, authenticated;
@@ -338,7 +381,9 @@ grant execute on function
   public.rename_player(text, uuid, text),
   public.remove_player(text, uuid),
   public.save_round(text, integer, jsonb),
-  public.update_round(text, integer, jsonb)
+  public.update_round(text, integer, jsonb),
+  public.is_admin(),
+  public.delete_game(text)
 to authenticated;
 
 commit;

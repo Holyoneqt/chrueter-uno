@@ -67,6 +67,7 @@
   --height-md: 44px;       /* outline and link buttons */
   --height-lg: 52px;       /* primary buttons, inputs */
   --width-page: 1180px;
+  --width-form: 480px;     /* page with a single form */
   --width-card-sm: 80px;   /* game card in a list */
   --width-card-lg: 116px;  /* game card in the game header */
 

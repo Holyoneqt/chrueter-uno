@@ -37,6 +37,7 @@ Where the code in `design-reference.html` goes:
 |---|---|---|
 | `#/` | `home.js` | Code form, create form, games grouped by status |
 | `#/game/:code` | `game.js` | Game header, join panel, standings, score entry, round table |
+| `#/admin` | `admin.js` | Sign-in for the admin, or the button to sign out |
 | Anything else | `not-found.js` | Short message and a link home |
 
 An empty hash counts as `#/`.
@@ -115,9 +116,12 @@ Game, built:
 | `game-form` | Form for a new game |
 | `inline-form` | Form with one field: game code, player names |
 | `player-name-form` | Inline form set up for a player's name |
+| `required-field` | Text field that checks itself for an empty value |
+| `admin-form` | Email and password of the admin |
+| `confirmation` | Question with a confirm and a cancel button, before removing something |
 | `score-form` | One score per player, for the next round or a correction |
-| `standings` | Ranked players; the creator renames and removes players here |
-| `round-table` | All 10 rounds with running totals; the creator's edit buttons |
+| `standings` | Ranked players; the creator and the admin rename and remove players here |
+| `round-table` | All 10 rounds with running totals; edit buttons for the creator and the admin |
 | `winner-banner` | Result after round 10 |
 | `live-badge` | Shows whether live updates are arriving; `update(true)` while connected |
 
@@ -156,6 +160,10 @@ It also exports `ROUNDS_PER_GAME` and `MIN_PLAYERS`.
 | `removePlayer(code, playerId)` | Removes a player; fails with `players-locked` once round 1 is saved |
 | `saveRound(code, roundNumber, scores)` | Adds a new round with all its scores; fails if that round exists |
 | `updateRound(code, roundNumber, scores)` | Replaces the scores of a saved round; fails with `round-not-found` if there is none |
+| `signInAsAdmin({ email, password })` | Signs in the admin; fails with `wrong-credentials`, `too-many-attempts`, or `not-admin` for any other account |
+| `isSignedInAsAdmin()` | Checks with the database whether the admin is signed in |
+| `signOutAdmin()` | Signs the admin out; the browser is its earlier visitor again |
+| `deleteGame(code)` | Deletes a game with its players and rounds; fails with `not-admin` for anyone else |
 | `subscribeToGame(code, { onChange, onError })` | Sends the current game, then every change; returns `unsubscribe` |
 | `subscribeToConnection(onChange)` | Tells whether live updates are arriving, now and when that changes; returns `unsubscribe` |
 
@@ -169,7 +177,7 @@ It also exports `ROUNDS_PER_GAME` and `MIN_PLAYERS`.
 
 `supabase/schema.sql` holds the whole database: tables, access rules and functions. After changing it, run `supabase/tests.sql` in the SQL editor; it checks every rule and keeps no test data.
 
-The live project was set up with this file. Running it again fails because everything exists, so apply later changes as separate SQL and update the file to match.
+The live project was set up with this file. Running it again fails because everything exists, so write later changes as a numbered file in `supabase/changes/`, run it once in the SQL editor, and update `schema.sql` to match. Run a change before publishing the app version that needs it.
 
 - Every change goes through a database function, such as `save_round`, which checks the rules in `product.md`. Nobody can write to the tables directly.
 - Reading needs no sign-in. Visitors are signed in anonymously only when they first create or join a game, because Supabase limits anonymous sign-ins per hour and network.
@@ -181,6 +189,25 @@ To set up a project:
 2. Under Authentication, allow anonymous sign-ins.
 3. Open the SQL editor, paste `supabase/schema.sql` and run it once.
 4. Copy the project URL and the publishable key into `js/config.js`.
+5. Name the admin, as described below.
+
+### Admin
+
+The app can't see who owns the Supabase project, so the owner names their own account in the database. The table `private.admins` can't be reached through the API and holds at most one row, so only someone who can open the project's SQL editor can change it.
+
+1. Under Authentication > Users, choose "Add user" > "Create new user". Enter an email and a strong password, and turn on "Auto confirm user".
+2. Run this in the SQL editor with that email:
+
+   ```sql
+   insert into private.admins (user_id)
+   select id from auth.users where email = 'you@example.com';
+   ```
+
+3. Sign in at `#/admin`.
+
+To name another account, run `delete from private.admins;` first. This also takes the rights away at once. Never commit the email or password.
+
+`api.js` keeps the admin's session apart from the visitor's, because an anonymous account can't be recovered once it is replaced. While the admin is signed in, everything runs as the admin except `createGame` and `joinGame`.
 
 ### Trying the app as several people
 
@@ -192,8 +219,8 @@ Visitors don't need an account, but the app has to recognise who created a game 
 
 - Visitors get an anonymous Supabase account. Its user id is stored on the game for its creator, and on each player who joined themselves.
 - Players added by the creator have no visitor id.
-- The database compares the ids and returns `isCreator` and `myPlayerId`. Visitor ids never leave it.
-- `saveRound`, `updateRound`, `addPlayer`, `renamePlayer` and `removePlayer` fail with `not-creator` for anyone else, even though they don't see those controls.
+- The database compares the ids and returns `isCreator`, `canManage`, `canDelete` and `myPlayerId`. Visitor ids never leave it.
+- `saveRound`, `updateRound`, `addPlayer`, `renamePlayer` and `removePlayer` fail with `not-creator` for anyone but the creator and the admin, even though they don't see those controls.
 - The identity belongs to one browser. If the creator clears its data or switches device, they can no longer enter scores or manage players. A player who does so can still watch.
 
 ## Hosting

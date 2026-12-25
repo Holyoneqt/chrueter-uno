@@ -1,4 +1,5 @@
 import { createButton } from '../components/button.js';
+import { createConfirmation } from '../components/confirmation.js';
 import { createGameCard } from '../components/game-card.js';
 import { createIcon } from '../components/icon.js';
 import { createLiveBadge } from '../components/live-badge.js';
@@ -11,6 +12,7 @@ import { createToast } from '../components/toast.js';
 import { createWinnerBanner } from '../components/winner-banner.js';
 import {
   addPlayer,
+  deleteGame,
   joinGame,
   removePlayer,
   renamePlayer,
@@ -118,6 +120,7 @@ function createGamePage({ code, color, liveBadge, notify }) {
     children: [addPlayerForm.element],
   });
   const roundTable = createRoundTable({ onEditRound: actions.correctRound });
+  const deletePanel = createDeletePanel({ code, notify });
 
   const element = el(
     'div',
@@ -132,6 +135,7 @@ function createGamePage({ code, color, liveBadge, notify }) {
       el('div', { class: 'game__standings' }, standings.element, addPlayerPanel),
     ),
     roundTable.element,
+    deletePanel,
   );
 
   function focusEditButton(roundNumber) {
@@ -140,8 +144,9 @@ function createGamePage({ code, color, liveBadge, notify }) {
 
   function update(game) {
     const gameStatus = getStatus(game);
-    note.hidden = gameStatus !== 'playing' || game.myPlayerId !== null;
-    addPlayerPanel.hidden = !game.isCreator || gameStatus !== 'waiting';
+    note.hidden = gameStatus !== 'playing' || game.myPlayerId !== null || game.canManage;
+    addPlayerPanel.hidden = !game.canManage || gameStatus !== 'waiting';
+    deletePanel.hidden = !game.canDelete;
     updateWinner(winner, game);
     actions.update(game);
     standings.update(game);
@@ -168,6 +173,41 @@ function createCodeBar({ code, color, liveBadge, notify }) {
     liveBadge.element,
     createButton({ label: `Copy join code ${code}`, variant: 'pill', onClick: copyCode }),
   );
+}
+
+/** Only the admin sees this. */
+function createDeletePanel({ code, notify }) {
+  const openButton = createButton({
+    label: 'Delete game',
+    variant: 'outline',
+    onClick() {
+      body.replaceChildren(confirmation.element);
+      confirmation.focus();
+    },
+  });
+  const confirmation = createConfirmation({
+    question: `Delete game ${code} with all its players and scores? You can’t undo this.`,
+    confirmLabel: 'Delete game',
+    async onConfirm() {
+      try {
+        await deleteGame(code);
+        window.location.hash = '#/';
+      } catch (error) {
+        notify(getErrorMessage(error));
+      }
+    },
+    onCancel() {
+      body.replaceChildren(openButton);
+      openButton.focus();
+    },
+  });
+  const body = el('div', {}, openButton);
+
+  return createPanel({
+    title: 'Delete this game',
+    description: 'You see this because you’re signed in as admin. The game disappears for everyone.',
+    children: [body],
+  });
 }
 
 function updateWinner(container, game) {
@@ -229,7 +269,7 @@ function createActions({ code, notify, onCorrectionClosed }) {
   }
 
   function getContent() {
-    if (game.isCreator) {
+    if (game.canManage) {
       if (correction) return correction.element;
       if (game.players.length < MIN_PLAYERS) return waitingPanel;
       return getNextRound(game) === null ? null : getNextRoundForm().element;

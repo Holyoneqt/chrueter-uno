@@ -99,6 +99,36 @@ begin
   perform pg_temp.check_fails('joining-closed', format('select public.join_game(%L, %L)', code, 'Lea'));
   perform pg_temp.check_that('listed', public.get_games() @> jsonb_build_array(jsonb_build_object('code', code)));
 
+  -- Admin: named in the database, manages and deletes every game.
+  perform pg_temp.check_that('visitor is not admin', not public.is_admin());
+  perform pg_temp.check_fails('not-admin', format('select public.delete_game(%L)', code));
+  perform pg_temp.act_as(1);
+  perform pg_temp.check_that('creator manages', (public.get_game(code) ->> 'canManage')::boolean and not (public.get_game(code) ->> 'canDelete')::boolean);
+  perform pg_temp.check_fails('not-admin', format('select public.delete_game(%L)', code));
+  perform pg_temp.act_as(3);
+  perform pg_temp.check_that('visitor only watches', not (public.get_game(code) ->> 'canManage')::boolean);
+
+  delete from private.admins; -- rolled back at the end
+  insert into auth.users (id) values ('00000000-0000-0000-0000-000000000009'), ('00000000-0000-0000-0000-000000000008');
+  insert into private.admins values ('00000000-0000-0000-0000-000000000009');
+  begin
+    insert into private.admins values ('00000000-0000-0000-0000-000000000008');
+    raise exception 'FAILED: only one admin';
+  exception when unique_violation then null;
+  end;
+  perform pg_temp.act_as(9);
+  game := public.get_game(code);
+  perform pg_temp.check_that('admin rights', public.is_admin() and (game ->> 'canManage')::boolean
+    and (game ->> 'canDelete')::boolean and not (game ->> 'isCreator')::boolean);
+  perform pg_temp.check_that('creator is marked', jsonb_path_query_array(game, '$.players[*].isCreator') = '[true, false]');
+  game := public.update_round(code, 3, scores::jsonb);
+  perform pg_temp.check_that('admin corrects', game #> '{rounds,2,scores}' = scores::jsonb);
+  perform pg_temp.check_fails('game-not-found', $q$select public.delete_game('0000')$q$);
+  perform public.delete_game(lower(code));
+  perform pg_temp.check_fails('game-not-found', format('select public.get_game(%L)', code));
+  perform pg_temp.check_that('nothing left', not exists (select from public.players where game_code = code)
+    and not exists (select from public.rounds where game_code = code));
+
   -- Direct access: read only, and never the visitor ids.
   perform pg_temp.check_that('no direct writes', not exists (
     select from unnest(array['anon', 'authenticated']) as r (role_name),
@@ -110,7 +140,11 @@ begin
     and not has_column_privilege('anon', 'public.games', 'creator_id', 'select')
     and not has_column_privilege('anon', 'public.players', 'visitor_id', 'select'));
   perform pg_temp.check_that('anon only reads', has_function_privilege('anon', 'public.get_games()', 'execute')
-    and not has_function_privilege('anon', 'public.create_game(text, text, text)', 'execute'));
+    and not has_function_privilege('anon', 'public.create_game(text, text, text)', 'execute')
+    and not has_function_privilege('anon', 'public.delete_game(text)', 'execute'));
+  perform pg_temp.check_that('admins are out of reach', not has_schema_privilege('anon', 'private', 'usage')
+    and not has_schema_privilege('authenticated', 'private', 'usage')
+    and not has_table_privilege('authenticated', 'private.admins', 'select, insert, update, delete'));
 end;
 $$;
 

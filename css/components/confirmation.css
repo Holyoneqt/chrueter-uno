@@ -1,0 +1,11 @@
+.confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.confirmation__question {
+  flex: 1 1 100%;
+  overflow-wrap: anywhere;
+}

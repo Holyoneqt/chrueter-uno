@@ -97,6 +97,7 @@
   --height-md: 44px;       /* outline and link buttons */
   --height-lg: 52px;       /* primary buttons, inputs */
   --width-page: 1180px;
+  --width-form: 480px;     /* page with a single form */
   --width-card-sm: 80px;   /* game card in a list */
   --width-card-lg: 116px;  /* game card in the game header */
 
@@ -132,6 +133,13 @@ body { margin: 0; background: var(--color-page); color: var(--color-ink); font-f
 .button--link { height: var(--height-md); padding: 0 var(--space-1); background: transparent; color: var(--color-link); text-decoration: underline; text-underline-offset: 4px; }
 .button--link:hover:not(:disabled) { color: var(--color-ink); }
 .button--block { width: 100%; }
+
+/* Confirmation */
+.confirmation { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.confirmation__question { flex: 1 1 100%; overflow-wrap: anywhere; }
+
+/* AdminForm */
+.admin-form { display: flex; flex-direction: column; gap: var(--space-4); }
 
 /* TextField */
 .field { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -479,18 +487,6 @@ body { margin: 0; background: var(--color-page); color: var(--color-ink); font-f
   flex: 1 1 100%;
 }
 
-.standings__confirm {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.standings__confirm p {
-  flex: 1 1 100%;
-  overflow-wrap: anywhere;
-}
-
 /* RoundTable */
 /* Needs data-game on a parent. */
 .round-table__scroller {
@@ -665,7 +661,7 @@ body { margin: 0; background: var(--color-page); color: var(--color-ink); font-f
     <a href="#colours">Colours</a><a href="#type">Type</a><a href="#spacing">Spacing and shape</a>
     <a href="#button">Button</a><a href="#textfield">TextField</a><a href="#formerror">FormError</a><a href="#panel">Panel</a><a href="#toast">Toast</a>
     <a href="#gamecard">GameCard</a><a href="#roundprogress">RoundProgress</a><a href="#gametile">GameTile</a><a href="#colorpicker">ColorPicker</a>
-    <a href="#livebadge">LiveBadge</a><a href="#winnerbanner">WinnerBanner</a><a href="#inlineform">InlineForm</a><a href="#scoreform">ScoreForm</a><a href="#standings">Standings</a><a href="#roundtable">RoundTable</a>
+    <a href="#livebadge">LiveBadge</a><a href="#winnerbanner">WinnerBanner</a><a href="#inlineform">InlineForm</a><a href="#adminform">AdminForm</a><a href="#confirmation">Confirmation</a><a href="#scoreform">ScoreForm</a><a href="#standings">Standings</a><a href="#roundtable">RoundTable</a>
   </nav>
 </header>
 
@@ -960,6 +956,36 @@ body { margin: 0; background: var(--color-page); color: var(--color-ink); font-f
   </div>
 </section>
 
+<section id="adminform">
+  <h2>AdminForm</h2>
+  <p class="doc-note">Email and password of the admin, in an emphasis panel. Use the browser's own <code>autocomplete</code> values, so password managers can fill it in.</p>
+  <div style="max-width: 420px" data-example="AdminForm">
+    <form class="admin-form" onsubmit="return false">
+      <div class="field">
+        <label class="field__label" for="admin-email">Email</label>
+        <input class="field__input field__input--text" id="admin-email" type="email" autocomplete="username">
+      </div>
+      <div class="field">
+        <label class="field__label" for="admin-password">Password</label>
+        <input class="field__input field__input--text" id="admin-password" type="password" autocomplete="current-password">
+      </div>
+      <button type="submit" class="button button--primary button--block">Sign in</button>
+    </form>
+  </div>
+</section>
+
+<section id="confirmation">
+  <h2>Confirmation</h2>
+  <p class="doc-note">Asks before something is removed for good. It replaces the button that opened it and takes the focus. The confirm button repeats the verb of that button.</p>
+  <div data-example="Confirmation">
+    <div class="confirmation">
+      <p class="confirmation__question">Remove Mira from this game?</p>
+      <button type="button" class="button button--primary">Remove</button>
+      <button type="button" class="button button--link">Cancel</button>
+    </div>
+  </div>
+</section>
+
 <section id="scoreform">
   <h2>ScoreForm</h2>
   <p class="doc-note">One inline number field per player in an emphasis panel, for a new round or a correction. See the second example under <a href="#panel">Panel</a>. A correction adds an outline "Cancel" button below "Save changes".</p>
@@ -967,7 +993,7 @@ body { margin: 0; background: var(--color-page); color: var(--color-ink); font-f
 
 <section id="standings">
   <h2>Standings</h2>
-  <p class="doc-note">Only first place uses the game colour. A row lights up briefly when its total changes, through <code>standings__row--changed</code>. Until round 1 is saved, there are no ranks or totals, and the creator sees pill buttons to rename and remove players.</p>
+  <p class="doc-note">Only first place uses the game colour. A row lights up briefly when its total changes, through <code>standings__row--changed</code>. Until round 1 is saved, there are no ranks or totals, and the creator and the admin see pill buttons to rename and remove players.</p>
   <div data-example="Standings" data-game="blue">
     <section class="panel" aria-labelledby="standings-title">
       <h3 class="panel__title" id="standings-title">Standings</h3>

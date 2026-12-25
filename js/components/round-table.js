@@ -5,7 +5,7 @@ import { createPanel } from './panel.js';
 
 /**
  * All 10 rounds of a game. Pass every new version of the game to `update`.
- * With `onEditRound(number)`, the creator sees an edit button for each saved round.
+ * With `onEditRound(number)`, people who may manage the game see an edit button for each saved round.
  */
 export function createRoundTable({ onEditRound }) {
   // Scrolls sideways when there are many players. It stays in place, so its position is kept.
@@ -23,13 +23,13 @@ export function createRoundTable({ onEditRound }) {
         'table',
         { class: 'round-table', style: `--player-count: ${game.players.length}` },
         createHead(game),
-        el('tbody', {}, ...getRoundRows(game).map((row) => createRow(row, game.isCreator))),
+        el('tbody', {}, ...getRoundRows(game).map((row) => createRow(row, game.canManage))),
         createFoot(game),
       ),
     );
   }
 
-  function createRow({ number, state, cells }, isCreator) {
+  function createRow({ number, state, cells }, canManage) {
     return el(
       'tr',
       { class: `round-table__row round-table__row--${state}` },
@@ -40,7 +40,7 @@ export function createRoundTable({ onEditRound }) {
         state === 'next' ? el('span', { class: 'visually-hidden' }, ' (next)') : null,
       ),
       ...cells.map(createCell),
-      isCreator && createEditCell(state === 'played' ? createEditButton(number) : null),
+      canManage && createEditCell(state === 'played' ? createEditButton(number) : null),
     );
   }
 
@@ -68,12 +68,12 @@ export function getEditRoundKey(number) {
   return `edit-round-${number}`;
 }
 
-/** The last column, which only the creator sees. */
+/** The last column, which only people who may manage the game see. */
 function createEditCell(button = null) {
   return el('td', { class: 'round-table__edit' }, button);
 }
 
-function createHead({ players, isCreator }) {
+function createHead({ players, canManage }) {
   return el(
     'thead',
     {},
@@ -86,7 +86,7 @@ function createHead({ players, isCreator }) {
         el('span', { class: 'visually-hidden' }, 'Round'),
       ),
       ...players.map(({ name }) => el('th', { class: 'round-table__player', scope: 'col' }, name)),
-      isCreator && createEditCell(),
+      canManage && createEditCell(),
     ),
   );
 }
@@ -117,7 +117,7 @@ function createFoot(game) {
       {},
       el('th', { class: 'round-table__round', scope: 'row' }, 'Total'),
       ...game.players.map(({ id }) => el('td', { class: 'round-table__player' }, totals.get(id))),
-      game.isCreator && createEditCell(),
+      game.canManage && createEditCell(),
     ),
   );
 }

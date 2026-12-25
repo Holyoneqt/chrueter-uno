@@ -1,3 +1,4 @@
+import * as admin from './views/admin.js';
 import * as game from './views/game.js';
 import * as home from './views/home.js';
 import * as notFound from './views/not-found.js';
@@ -15,6 +16,11 @@ const routes = [
     view: game,
     params: ({ code }) => ({ code: code.toUpperCase() }),
     title: ({ code }) => `Game ${code}`,
+  },
+  {
+    pattern: /^\/admin\/?$/,
+    view: admin,
+    title: () => 'Admin',
   },
 ];
 

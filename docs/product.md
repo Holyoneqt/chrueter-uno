@@ -9,7 +9,7 @@
 - Every game has exactly 10 rounds. The lowest total after round 10 wins.
 - The game view shows the current standings, and a table with every round: each player's score for the round and their total so far.
 - Everyone viewing a game sees changes in real time.
-- Only the person who created a game can enter its scores. Everyone else can watch. The score form is shown only to the creator, and the database enforces the rule too.
+- Only the person who created a game, or the admin, can enter its scores. Everyone else can watch. The score form is shown only to them, and the database enforces the rule too.
 - The creator can correct any saved round, including after round 10. Totals, ranks and the winner update for everyone.
 - Players can join until round 1 is saved. After that the list of players is fixed, so every player has a score in every saved round. The database enforces this too.
 - Each player enters their own name when they join. The creator can add players who have no device.
@@ -39,11 +39,19 @@ The prototype doesn't show this, so build it as follows:
 - The creator can rename themselves, but not remove themselves.
 - A removed player who joined on their own device sees the "Join this game" panel again and can rejoin.
 
+### Admin
+
+- There is one admin: the owner of the Supabase project. The database enforces this, and only someone with access to the project can name them.
+- "Admin" in the footer opens `#/admin`, where the admin signs in with email and password, and signs out. The browser remembers them.
+- The admin has the same rights as the creator in every game, within the same rules: names and players are still fixed after round 1, and the creator can't be removed.
+- Only the admin can delete a game, at the bottom of its page. Deleting asks first, removes the game with its players and scores for everyone, can't be undone, and returns to the list of games.
+- While signed in, the admin isn't recognised as a player, so there is no "(you)" and no "Join this game" panel. After signing out, the browser is the same visitor as before. Games created while signed in belong to that visitor.
+
 ### Correcting a round
 
 The prototype doesn't show this, so build it as follows:
 
-- Each saved round in the table has an "Edit" button that only the creator sees. Its accessible name includes the round: "Edit round 3".
+- Each saved round in the table has an "Edit" button that only the creator and the admin see. Its accessible name includes the round: "Edit round 3".
 - It opens the score form filled with that round's scores, titled "Correct round 3", with the buttons "Save changes" and "Cancel". Afterwards the form returns to the next round, with anything already typed there intact.
 - The same score rules apply. Rounds can be corrected, but not deleted or reordered.
 - Confirm with "Changes to round 3 saved."
@@ -69,9 +77,11 @@ None at the moment. Add new ones here, and ask the project owner before building
   code: 'KX4P',
   name: 'Friday final',
   color: 'blue',                       // red | yellow | green | blue
-  isCreator: true,                     // worked out by api.js for the current visitor
+  isCreator: true,                     // these three are worked out by the database for the current person
+  canManage: true,                     // creator or admin: enter scores, manage players
+  canDelete: false,                    // admin only
   myPlayerId: 'p1',                    // also from api.js; null when only watching
-  players: [{ id: 'p1', name: 'Mira' }],
+  players: [{ id: 'p1', name: 'Mira', isCreator: true }],
   rounds: [
     { number: 1, scores: { p1: 0 } }   // player id → score
   ]
