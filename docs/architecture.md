@@ -196,14 +196,10 @@ Visitors don't need an account, but the app has to recognise who created a game 
 - `saveRound`, `updateRound`, `addPlayer`, `renamePlayer` and `removePlayer` fail with `not-creator` for anyone else, even though they don't see those controls.
 - The identity belongs to one browser. If the creator clears its data or switches device, they can no longer enter scores or manage players. A player who does so can still watch.
 
-## Build order
+## Hosting
 
-Each step should work before the next one starts. Delete this section when the app is complete.
+GitHub Pages serves the root of the `main` branch at https://holyoneqt.github.io/chrueter-uno/. Every push to `main` goes online after a minute or two, so run the tests first.
 
-1. Done: app shell, CSS layers, tokens and router, with all three views as stubs.
-2. Done: base components.
-3. Done: `scoring.js` with tests.
-4. Done: `api.js` with the functions above, at first storing games in the browser.
-5. Done: home view and game view, with their components.
-6. Done: Supabase database, live updates and `api.js`.
-7. Put the app online with GitHub Pages, from the root of the `main` branch. `.nojekyll` makes GitHub serve the files as they are.
+- The app lives in a subfolder there, so keep all addresses relative: `css/main.css`, not `/css/main.css`.
+- `.nojekyll` makes GitHub serve the files as they are.
+- Changes to the database don't go online with a push. Run them in Supabase yourself.
