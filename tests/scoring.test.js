@@ -53,11 +53,11 @@ test('the lowest total leads', () => {
   assert.deepEqual(summarise(game), [['Jonas', 1, 9], ['Mira', 2, 38], ['Lea', 3, 41]]);
 });
 
-test('standings include the gap to the leader and the last score', () => {
+test('standings include the gap to the leader', () => {
   const [leader, second] = getStandings(createGame([20, 0, 41], [18, 9, 0]));
 
-  assert.deepEqual([leader.gap, leader.lastScore], [0, 9]);
-  assert.deepEqual([second.gap, second.lastScore], [29, 18]);
+  assert.equal(leader.gap, 0);
+  assert.equal(second.gap, 29);
 });
 
 test('tied players share a rank and the next rank is skipped', () => {

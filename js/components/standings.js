@@ -44,7 +44,7 @@ export function createStandings({ onRename, onRemove }) {
     );
   }
 
-  function createRow({ player, rank, total, gap, lastScore }, leaderCount) {
+  function createRow({ player, rank, total, gap }, leaderCount) {
     const isChanged = totals.has(player.id) && totals.get(player.id) !== total;
     const isMe = player.id === game.myPlayerId;
     const hasStarted = rank !== null;
@@ -60,13 +60,7 @@ export function createStandings({ onRename, onRemove }) {
         el('span', { class: 'standings__name' }, player.name, isMe ? ' (you)' : null),
         hasStarted && el('span', { class: 'standings__note' }, describeRank(rank, gap, leaderCount)),
       ),
-      hasStarted &&
-        el(
-          'div',
-          { class: 'standings__points' },
-          el('span', { class: 'standings__total' }, total),
-          el('span', { class: 'standings__note' }, `${lastScore} in round ${game.rounds.length}`),
-        ),
+      hasStarted && el('span', { class: 'standings__total' }, total),
       canManage() && (editor?.playerId === player.id ? editor.element : createActions(player, isMe)),
     );
   }

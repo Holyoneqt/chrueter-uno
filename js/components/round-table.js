@@ -21,7 +21,7 @@ export function createRoundTable({ onEditRound }) {
       scroller,
       el(
         'table',
-        { class: 'round-table' },
+        { class: 'round-table', style: `--player-count: ${game.players.length}` },
         createHead(game),
         el('tbody', {}, ...getRoundRows(game).map((row) => createRow(row, game.isCreator))),
         createFoot(game),
@@ -36,15 +36,11 @@ export function createRoundTable({ onEditRound }) {
       el(
         'th',
         { class: 'round-table__round', scope: 'row' },
-        el(
-          'span',
-          { class: 'round-table__label' },
-          `Round ${number}`,
-          state === 'next' ? el('span', { class: 'round-table__note' }, 'next') : null,
-          state === 'played' && isCreator ? createEditButton(number) : null,
-        ),
+        number,
+        state === 'next' ? el('span', { class: 'visually-hidden' }, ' (next)') : null,
       ),
       ...cells.map(createCell),
+      isCreator && createEditCell(state === 'played' ? createEditButton(number) : null),
     );
   }
 
@@ -61,9 +57,7 @@ export function createRoundTable({ onEditRound }) {
   }
 
   const element = createPanel({
-    title: 'Round by round',
-    description:
-      'Each cell shows the score of the round, with the total so far below it. The lowest score of each round is highlighted.',
+    title: 'Scoreboard',
     children: [scroller],
   });
   return { element, update };
@@ -74,25 +68,35 @@ export function getEditRoundKey(number) {
   return `edit-round-${number}`;
 }
 
-function createHead({ players }) {
+/** The last column, which only the creator sees. */
+function createEditCell(button = null) {
+  return el('td', { class: 'round-table__edit' }, button);
+}
+
+function createHead({ players, isCreator }) {
   return el(
     'thead',
     {},
     el(
       'tr',
       {},
-      el('th', { class: 'round-table__round', scope: 'col' }, 'Round'),
-      ...players.map(({ name }) => el('th', { scope: 'col' }, name)),
+      el(
+        'th',
+        { class: 'round-table__round', scope: 'col' },
+        el('span', { class: 'visually-hidden' }, 'Round'),
+      ),
+      ...players.map(({ name }) => el('th', { class: 'round-table__player', scope: 'col' }, name)),
+      isCreator && createEditCell(),
     ),
   );
 }
 
 function createCell({ score, total, isBest }) {
-  if (score === null) return el('td', {}, '–');
+  if (score === null) return el('td', { class: 'round-table__player' }, '–');
 
   return el(
     'td',
-    {},
+    { class: 'round-table__player' },
     el(
       'span',
       { class: `round-table__cell${isBest ? ' round-table__cell--best' : ''}` },
@@ -112,7 +116,8 @@ function createFoot(game) {
       'tr',
       {},
       el('th', { class: 'round-table__round', scope: 'row' }, 'Total'),
-      ...game.players.map(({ id }) => el('td', {}, totals.get(id))),
+      ...game.players.map(({ id }) => el('td', { class: 'round-table__player' }, totals.get(id))),
+      game.isCreator && createEditCell(),
     ),
   );
 }

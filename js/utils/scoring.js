@@ -20,11 +20,10 @@ export function getNextRound({ rounds }) {
 /**
  * Returns the players from first to last place. The lowest total leads.
  * Players with the same total share a rank, and the next rank is skipped: 1, 1, 3.
- * Before round 1, `rank` and `lastScore` are null and players keep the order they joined in.
+ * Before round 1, `rank` is null and players keep the order they joined in.
  */
 export function getStandings({ players, rounds }) {
   const hasStarted = rounds.length > 0;
-  const lastRound = rounds.at(-1);
   const totals = players.map(({ id }) => getTotal(rounds, id));
   const lowest = Math.min(...totals);
 
@@ -36,7 +35,6 @@ export function getStandings({ players, rounds }) {
         total,
         rank: hasStarted ? 1 + totals.filter((other) => other < total).length : null,
         gap: total - lowest,
-        lastScore: hasStarted ? lastRound.scores[player.id] : null,
       };
     })
     .sort((a, b) => a.total - b.total);

@@ -3,6 +3,7 @@
   /* Neutrals */
   --color-page: #EEF0F5;            /* page background */
   --color-surface: #FFFFFF;         /* panels, inputs */
+  --color-stripe: #F4F5F9;          /* every second table column */
   --color-ink: #16182B;             /* main text, primary buttons, strong borders */
   --color-ink-hover: #2C2F47;       /* primary button hover */
   --color-text-soft: #3B4055;       /* intro and supporting paragraphs */
@@ -35,7 +36,7 @@
   --text-md: 17px;       /* body, buttons, inputs */
   --text-lg: 22px;       /* section headings, join code input */
   --text-xl: 26px;       /* panel headings */
-  --text-2xl: 36px;      /* leader's total */
+  --text-2xl: 36px;      /* totals in the standings */
   --text-display: clamp(40px, 6vw, 64px); /* page titles */
   --leading-tight: 1;
   --leading-body: 1.5;

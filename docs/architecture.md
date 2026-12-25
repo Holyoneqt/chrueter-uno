@@ -135,7 +135,7 @@ When you build a game component, add its specification to `design-reference.html
 |---|---|
 | `getStatus(game)` | `waiting`, `playing` or `finished` |
 | `getNextRound(game)` | Number of the round to enter next, or `null` |
-| `getStandings(game)` | Players in order, with rank, total, gap to the leader and last score |
+| `getStandings(game)` | Players in order, with rank, total and gap to the leader |
 | `getWinners(game)` | Winning players; empty until round 10 is saved |
 | `getRoundRows(game)` | 10 rows for the round table, with scores, running totals and best scores |
 | `parseScore(text)` | The score, or `null` if the text isn't valid |
