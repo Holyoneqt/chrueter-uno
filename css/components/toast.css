@@ -1,0 +1,11 @@
+.toast-region:empty {
+  position: absolute;
+}
+
+.toast {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-ink);
+  border-radius: var(--radius-toast);
+  color: var(--color-surface);
+}

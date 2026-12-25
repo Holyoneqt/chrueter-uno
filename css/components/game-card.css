@@ -1,0 +1,35 @@
+/* Needs data-game on itself or a parent. */
+.game-card {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--width-card-sm);
+  aspect-ratio: 20 / 29;
+  background: var(--game-base);
+  border: var(--space-1) solid var(--color-surface);
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 1px var(--color-border);
+  transform: rotate(-4deg);
+}
+
+.game-card__code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84%;
+  aspect-ratio: 1;
+  background: var(--color-surface);
+  border-radius: 50%;
+  color: var(--game-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-heavy);
+}
+
+.game-card--large {
+  width: var(--width-card-lg);
+}
+
+.game-card--large .game-card__code {
+  font-size: var(--text-lg);
+}

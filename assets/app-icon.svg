@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" role="img" aria-label="Chrüter Uno">
+  <defs>
+    <path id="blade" d="M0 0Q7-14 12-34L9-35 18-58 14-59 21-84 16-85 20-108 14-108 15-130 10-129 0-165-10-129-15-130-14-108-20-108-16-85-21-84-14-59-18-58-9-35-12-34Q-7-14 0 0Z"/>
+    <g id="leaf">
+      <use xlink:href="#blade"/>
+      <use xlink:href="#blade" transform="rotate(-33) scale(.88)"/>
+      <use xlink:href="#blade" transform="rotate(33) scale(.88)"/>
+      <use xlink:href="#blade" transform="rotate(-66) scale(.68)"/>
+      <use xlink:href="#blade" transform="rotate(66) scale(.68)"/>
+      <use xlink:href="#blade" transform="rotate(-103) scale(.42)"/>
+      <use xlink:href="#blade" transform="rotate(103) scale(.42)"/>
+      <path d="M-3-6H3L5 48H-2Z"/>
+    </g>
+    <rect id="card" x="-115" y="-170" width="230" height="340" rx="30" stroke="#fff" stroke-width="12"/>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#12281d"/>
+  <use xlink:href="#card" fill="#1976d2" transform="translate(218 260) rotate(-20)"/>
+  <use xlink:href="#card" fill="#fbc02d" transform="translate(248 254) rotate(-7)"/>
+  <g transform="translate(300 254) rotate(8)">
+    <use xlink:href="#card" fill="#e02b2b"/>
+    <ellipse rx="98" ry="126" transform="rotate(20)" fill="#fff"/>
+    <use xlink:href="#leaf" fill="#1f9d45" transform="translate(0 48) scale(.92)"/>
+    <use xlink:href="#leaf" fill="#fff" transform="translate(-83 -127) scale(.17)"/>
+    <use xlink:href="#leaf" fill="#fff" transform="translate(83 127) rotate(180) scale(.17)"/>
+  </g>
+</svg>

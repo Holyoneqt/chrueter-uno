@@ -1,0 +1,23 @@
+.inline-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.inline-form__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+/* Lines the button up with the input, below the field's label. */
+.inline-form:not(.inline-form--stacked) .inline-form__buttons {
+  min-height: var(--height-lg);
+  margin-top: calc(var(--text-sm) * var(--leading-body) + var(--space-2));
+}
+
+.inline-form--stacked {
+  grid-template-columns: minmax(0, 1fr);
+}

@@ -1,0 +1,80 @@
+/* Source: docs/design-reference.html. Change both together. */
+:root {
+  /* Neutrals */
+  --color-page: #EEF0F5;            /* page background */
+  --color-surface: #FFFFFF;         /* panels, inputs */
+  --color-ink: #16182B;             /* main text, primary buttons, strong borders */
+  --color-ink-hover: #2C2F47;       /* primary button hover */
+  --color-text-soft: #3B4055;       /* intro and supporting paragraphs */
+  --color-text-muted: #565B70;      /* captions, help text */
+  --color-border: #D9DCE6;          /* panel borders */
+  --color-border-control: #8A8FA3;  /* input borders */
+  --color-divider: #E4E6EE;         /* row dividers, unplayed rounds */
+
+  /* Meaning */
+  --color-link: #1F55D0;            /* link buttons, focus ring */
+  --color-error: #B01E17;           /* error text and borders */
+  --color-live: #17834A;            /* live dot */
+  --color-live-bg: #DDF0E5;         /* live badge background */
+  --color-live-text: #0F5A33;       /* live badge text */
+
+  /* Game colours: base = fill, ink = text on the fill,
+     text = text on white, soft = highlight background */
+  --red-base: #D7261E;    --red-ink: #FFFFFF;    --red-text: #B01E17;    --red-soft: #FBE3E1;
+  --yellow-base: #F5BE1A; --yellow-ink: #16182B; --yellow-text: #16182B; --yellow-soft: #FDF1CC;
+  --green-base: #17834A;  --green-ink: #FFFFFF;  --green-text: #17834A;  --green-soft: #DDF0E5;
+  --blue-base: #1F55D0;   --blue-ink: #FFFFFF;   --blue-text: #1F55D0;   --blue-soft: #E0E8FA;
+
+  /* Type */
+  --font-sans: 'Bricolage Grotesque', system-ui, sans-serif;
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-heavy: 800;
+  --text-xs: 14px;       /* captions */
+  --text-sm: 15px;       /* labels, help text, errors */
+  --text-md: 17px;       /* body, buttons, inputs */
+  --text-lg: 22px;       /* section headings, join code input */
+  --text-xl: 26px;       /* panel headings */
+  --text-2xl: 36px;      /* leader's total */
+  --text-display: clamp(40px, 6vw, 64px); /* page titles */
+  --leading-tight: 1;
+  --leading-body: 1.5;
+  --tracking-display: -0.035em;
+  --tracking-heading: -0.01em;
+  --tracking-code: 0.18em;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-16: 64px;
+
+  /* Shape */
+  --radius-control: 10px;  /* buttons, inputs, game cards */
+  --radius-toast: 12px;
+  --radius-panel: 18px;
+  --radius-pill: 999px;
+  --border-thin: 1px;
+  --border-strong: 2px;
+
+  /* Sizes */
+  --height-sm: 36px;       /* pill buttons */
+  --height-md: 44px;       /* outline and link buttons */
+  --height-lg: 52px;       /* primary buttons, inputs */
+  --width-page: 1180px;
+  --width-card-sm: 80px;   /* game card in a list */
+  --width-card-lg: 116px;  /* game card in the game header */
+
+  /* Motion */
+  --duration-fast: 150ms;       /* hover */
+  --duration-highlight: 600ms;  /* highlight on a score that just changed */
+}
+
+[data-game="red"]    { --game-base: var(--red-base);    --game-ink: var(--red-ink);    --game-text: var(--red-text);    --game-soft: var(--red-soft); }
+[data-game="yellow"] { --game-base: var(--yellow-base); --game-ink: var(--yellow-ink); --game-text: var(--yellow-text); --game-soft: var(--yellow-soft); }
+[data-game="green"]  { --game-base: var(--green-base);  --game-ink: var(--green-ink);  --game-text: var(--green-text);  --game-soft: var(--green-soft); }
+[data-game="blue"]   { --game-base: var(--blue-base);   --game-ink: var(--blue-ink);   --game-text: var(--blue-text);   --game-soft: var(--blue-soft); }

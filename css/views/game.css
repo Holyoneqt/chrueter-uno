@@ -1,0 +1,73 @@
+.game,
+.game__content,
+.game__page,
+.game__standings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  min-width: 0;
+}
+
+.game > .button {
+  align-self: flex-start;
+}
+
+.game__status {
+  margin-top: var(--space-3);
+  color: var(--color-text-soft);
+}
+
+.game__code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.game__note {
+  color: var(--color-text-soft);
+}
+
+/* On a phone, what you can do next comes before the standings. */
+.game__columns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.game__actions:empty {
+  display: none;
+}
+
+/* Takes no space, but stays available to screen readers. */
+.game__page > [role='status']:empty {
+  position: absolute;
+}
+
+@media (min-width: 860px) {
+  .game__columns {
+    flex-direction: row-reverse;
+    align-items: flex-start;
+  }
+
+  .game__actions {
+    flex: 0 0 360px;
+  }
+
+  .game__standings {
+    flex: 1;
+  }
+}
+
+/* Always in view, wherever the page is scrolled to. */
+.game__toast {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  left: var(--space-4);
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}

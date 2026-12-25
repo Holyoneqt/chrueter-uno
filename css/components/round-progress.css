@@ -1,0 +1,17 @@
+/* Needs data-game on a parent. */
+.round-progress {
+  display: flex;
+  gap: 3px;
+  max-width: 200px;
+}
+
+.round-progress__segment {
+  flex: 1;
+  height: 6px;
+  background: var(--color-divider);
+  border-radius: var(--radius-pill);
+}
+
+.round-progress__segment--played {
+  background: var(--game-base);
+}

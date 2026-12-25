@@ -1,0 +1,26 @@
+/* Layer order and imports only. A later layer wins over an earlier one. */
+@layer reset, tokens, base, layout, components, views, utilities;
+
+@import url('reset.css') layer(reset);
+@import url('tokens.css') layer(tokens);
+@import url('base.css') layer(base);
+@import url('layout.css') layer(layout);
+@import url('components/button.css') layer(components);
+@import url('components/color-picker.css') layer(components);
+@import url('components/form-error.css') layer(components);
+@import url('components/game-card.css') layer(components);
+@import url('components/game-form.css') layer(components);
+@import url('components/game-tile.css') layer(components);
+@import url('components/inline-form.css') layer(components);
+@import url('components/live-badge.css') layer(components);
+@import url('components/panel.css') layer(components);
+@import url('components/round-progress.css') layer(components);
+@import url('components/round-table.css') layer(components);
+@import url('components/score-form.css') layer(components);
+@import url('components/standings.css') layer(components);
+@import url('components/text-field.css') layer(components);
+@import url('components/toast.css') layer(components);
+@import url('components/winner-banner.css') layer(components);
+@import url('views/game.css') layer(views);
+@import url('views/home.css') layer(views);
+@import url('utilities.css') layer(utilities);

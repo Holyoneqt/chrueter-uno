@@ -1,0 +1,31 @@
+.panel {
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-panel);
+}
+
+.panel--emphasis {
+  border: var(--border-strong) solid var(--color-ink);
+}
+
+.panel__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heavy);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-heading);
+}
+
+.panel__description {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}

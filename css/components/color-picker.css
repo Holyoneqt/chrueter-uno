@@ -1,0 +1,50 @@
+.color-picker {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.color-picker__legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.color-picker__options {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.color-picker__option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.color-picker__swatch {
+  width: var(--height-md);
+  height: var(--height-lg);
+  background: var(--game-base);
+  border: 3px solid var(--color-surface);
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 1px var(--color-border-control);
+}
+
+.color-picker__input:checked + .color-picker__swatch {
+  box-shadow: 0 0 0 3px var(--color-ink);
+}
+
+.color-picker__input:checked ~ .color-picker__name {
+  font-weight: var(--weight-heavy);
+}
+
+.color-picker__input:focus-visible + .color-picker__swatch {
+  outline: 3px solid var(--color-link);
+  outline-offset: 5px;
+}

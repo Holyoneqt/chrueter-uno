@@ -1,0 +1,12 @@
+/* Needs data-game on itself or a parent. */
+.winner-banner {
+  padding: var(--space-6);
+  background: var(--game-base);
+  border-radius: var(--radius-panel);
+  color: var(--game-ink);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heavy);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-heading);
+  overflow-wrap: anywhere;
+}

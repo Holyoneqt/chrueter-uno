@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { matchRoute } from '../js/router.js';
+import * as game from '../js/views/game.js';
+import * as home from '../js/views/home.js';
+import * as notFound from '../js/views/not-found.js';
+
+test('an empty hash and #/ open the home view', () => {
+  for (const hash of ['', '#', '#/']) {
+    assert.equal(matchRoute(hash).view, home);
+  }
+});
+
+test('a game address opens the game view with its code in capitals', () => {
+  const { view, params, title } = matchRoute('#/game/kx4p');
+
+  assert.equal(view, game);
+  assert.deepEqual(params, { code: 'KX4P' });
+  assert.equal(title, 'Game KX4P');
+});
+
+test('unknown addresses open the not-found view', () => {
+  for (const hash of ['#/settings', '#/game', '#/game/', '#/game/KX4P/rounds', '#/game/%E0%A4']) {
+    assert.equal(matchRoute(hash).view, notFound);
+  }
+});

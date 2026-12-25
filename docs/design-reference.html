@@ -1,0 +1,1050 @@
+<!doctype html>
+<!--
+  CHRÜTER UNO DESIGN REFERENCE
+  App: tracks Uno tournaments played with physical cards. 10 rounds per game, live scores.
+
+  How to use this file when building the app:
+  1. <style id="tokens">      Source of truth for all values. Copy into css/tokens.css and
+                              keep the same names.
+  2. <style id="components">  Source of truth for the base components. Port each one to css/components/ and
+                              js/components/, with the variants and props listed in its section.
+  3. <style id="docs">        Styles this page only (classes start with "doc-"). Do not port.
+  4. Elements marked data-example hold the reference markup for each component.
+
+  Rules:
+  - Use tokens, never raw hex values or one-off sizes, in app code.
+  - Game colours identify a game. Do not use them for buttons, errors or status.
+  - Set data-game="red|yellow|green|blue" on a wrapper, then use the --game-* tokens inside it.
+  - Every input has a visible label. Errors use role="alert", toasts use role="status".
+  - Sentence case everywhere. Buttons say what they do ("Save round 7", not "Submit").
+  - Use tabular numerals wherever scores are shown.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chrüter Uno design reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+
+<style id="tokens">
+:root {
+  /* Neutrals */
+  --color-page: #EEF0F5;            /* page background */
+  --color-surface: #FFFFFF;         /* panels, inputs */
+  --color-ink: #16182B;             /* main text, primary buttons, strong borders */
+  --color-ink-hover: #2C2F47;       /* primary button hover */
+  --color-text-soft: #3B4055;       /* intro and supporting paragraphs */
+  --color-text-muted: #565B70;      /* captions, help text */
+  --color-border: #D9DCE6;          /* panel borders */
+  --color-border-control: #8A8FA3;  /* input borders */
+  --color-divider: #E4E6EE;         /* row dividers, unplayed rounds */
+
+  /* Meaning */
+  --color-link: #1F55D0;            /* link buttons, focus ring */
+  --color-error: #B01E17;           /* error text and borders */
+  --color-live: #17834A;            /* live dot */
+  --color-live-bg: #DDF0E5;         /* live badge background */
+  --color-live-text: #0F5A33;       /* live badge text */
+
+  /* Game colours: base = fill, ink = text on the fill,
+     text = text on white, soft = highlight background */
+  --red-base: #D7261E;    --red-ink: #FFFFFF;    --red-text: #B01E17;    --red-soft: #FBE3E1;
+  --yellow-base: #F5BE1A; --yellow-ink: #16182B; --yellow-text: #16182B; --yellow-soft: #FDF1CC;
+  --green-base: #17834A;  --green-ink: #FFFFFF;  --green-text: #17834A;  --green-soft: #DDF0E5;
+  --blue-base: #1F55D0;   --blue-ink: #FFFFFF;   --blue-text: #1F55D0;   --blue-soft: #E0E8FA;
+
+  /* Type */
+  --font-sans: 'Bricolage Grotesque', system-ui, sans-serif;
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-heavy: 800;
+  --text-xs: 14px;       /* captions */
+  --text-sm: 15px;       /* labels, help text, errors */
+  --text-md: 17px;       /* body, buttons, inputs */
+  --text-lg: 22px;       /* section headings, join code input */
+  --text-xl: 26px;       /* panel headings */
+  --text-2xl: 36px;      /* leader's total */
+  --text-display: clamp(40px, 6vw, 64px); /* page titles */
+  --leading-tight: 1;
+  --leading-body: 1.5;
+  --tracking-display: -0.035em;
+  --tracking-heading: -0.01em;
+  --tracking-code: 0.18em;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-16: 64px;
+
+  /* Shape */
+  --radius-control: 10px;  /* buttons, inputs, game cards */
+  --radius-toast: 12px;
+  --radius-panel: 18px;
+  --radius-pill: 999px;
+  --border-thin: 1px;
+  --border-strong: 2px;
+
+  /* Sizes */
+  --height-sm: 36px;       /* pill buttons */
+  --height-md: 44px;       /* outline and link buttons */
+  --height-lg: 52px;       /* primary buttons, inputs */
+  --width-page: 1180px;
+  --width-card-sm: 80px;   /* game card in a list */
+  --width-card-lg: 116px;  /* game card in the game header */
+
+  /* Motion */
+  --duration-fast: 150ms;       /* hover */
+  --duration-highlight: 600ms;  /* highlight on a score that just changed */
+}
+
+[data-game="red"]    { --game-base: var(--red-base);    --game-ink: var(--red-ink);    --game-text: var(--red-text);    --game-soft: var(--red-soft); }
+[data-game="yellow"] { --game-base: var(--yellow-base); --game-ink: var(--yellow-ink); --game-text: var(--yellow-text); --game-soft: var(--yellow-soft); }
+[data-game="green"]  { --game-base: var(--green-base);  --game-ink: var(--green-ink);  --game-text: var(--green-text);  --game-soft: var(--green-soft); }
+[data-game="blue"]   { --game-base: var(--blue-base);   --game-ink: var(--blue-ink);   --game-text: var(--blue-text);   --game-soft: var(--blue-soft); }
+</style>
+
+<style id="components">
+/* Base */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+ol, ul { margin: 0; padding: 0; list-style: none; }
+body { margin: 0; background: var(--color-page); color: var(--color-ink); font-family: var(--font-sans); font-size: var(--text-md); line-height: var(--leading-body); }
+:focus-visible { outline: 3px solid var(--color-link); outline-offset: 3px; }
+
+/* Button */
+.button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); border: var(--border-thin) solid transparent; border-radius: var(--radius-control); font: var(--weight-semibold) var(--text-md)/1 var(--font-sans); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--duration-fast), border-color var(--duration-fast); }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.button svg { flex: none; width: 18px; height: 18px; }
+.button--primary { height: var(--height-lg); padding: 0 var(--space-6); background: var(--color-ink); color: var(--color-surface); }
+.button--primary:hover:not(:disabled) { background: var(--color-ink-hover); }
+.button--outline { height: var(--height-md); padding: 0 var(--space-4); background: var(--color-surface); border-color: var(--color-border-control); color: var(--color-ink); }
+.button--pill { height: var(--height-sm); padding: 0 var(--space-4); background: var(--color-surface); border-color: var(--color-border-control); border-radius: var(--radius-pill); color: var(--color-ink); font-size: var(--text-sm); }
+.button--pill::after { content: ''; position: absolute; inset: -5px 0; } /* 44px touch target */
+.button--outline:hover:not(:disabled), .button--pill:hover:not(:disabled) { border-color: var(--color-ink); }
+.button--link { height: var(--height-md); padding: 0 var(--space-1); background: transparent; color: var(--color-link); text-decoration: underline; text-underline-offset: 4px; }
+.button--link:hover:not(:disabled) { color: var(--color-ink); }
+.button--block { width: 100%; }
+
+/* TextField */
+.field { display: flex; flex-direction: column; gap: var(--space-2); }
+.field__label { overflow-wrap: anywhere; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.field__help { margin: 0; font-size: var(--text-xs); color: var(--color-text-muted); }
+.field__input { width: 100%; min-width: 0; height: var(--height-lg); padding: 0 var(--space-4); background: var(--color-surface); border: var(--border-thin) solid var(--color-border-control); border-radius: var(--radius-control); color: var(--color-ink); font: var(--weight-regular) var(--text-md)/1.2 var(--font-sans); }
+.field__input::placeholder { color: var(--color-text-muted); opacity: 1; }
+.field__input[aria-invalid="true"] { border-color: var(--color-error); box-shadow: inset 0 0 0 1px var(--color-error); }
+.field__input:disabled { background: var(--color-page); color: var(--color-text-muted); cursor: not-allowed; }
+.field__input--code { border: var(--border-strong) solid var(--color-ink); font-size: var(--text-lg); font-weight: var(--weight-heavy); letter-spacing: var(--tracking-code); text-transform: uppercase; }
+.field__input--number { font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; text-align: right; }
+.field--inline { display: grid; grid-template-columns: minmax(0, 1fr) 110px; align-items: center; gap: var(--space-2) var(--space-3); }
+.field--inline .field__label { font-size: var(--text-md); }
+.field--inline .form-error { grid-column: 1 / -1; }
+
+/* FormError */
+.form-error { margin: 0; font-size: var(--text-sm); color: var(--color-error); }
+.form-error:empty { display: none; }
+
+/* Panel */
+.panel { padding: var(--space-6); background: var(--color-surface); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-panel); }
+.panel--emphasis { border: var(--border-strong) solid var(--color-ink); }
+.panel__title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-heavy); line-height: 1.2; letter-spacing: var(--tracking-heading); }
+.panel__description { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.panel__body { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-4); }
+
+/* Toast */
+.toast-region:empty { position: absolute; }
+.toast { margin: 0; padding: var(--space-3) var(--space-4); background: var(--color-ink); border-radius: var(--radius-toast); color: var(--color-surface); }
+
+/* GameCard */
+/* Needs data-game on itself or a parent. */
+.game-card {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--width-card-sm);
+  aspect-ratio: 20 / 29;
+  background: var(--game-base);
+  border: var(--space-1) solid var(--color-surface);
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 1px var(--color-border);
+  transform: rotate(-4deg);
+}
+
+.game-card__code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84%;
+  aspect-ratio: 1;
+  background: var(--color-surface);
+  border-radius: 50%;
+  color: var(--game-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-heavy);
+}
+
+.game-card--large {
+  width: var(--width-card-lg);
+}
+
+.game-card--large .game-card__code {
+  font-size: var(--text-lg);
+}
+
+/* RoundProgress */
+/* Needs data-game on a parent. */
+.round-progress {
+  display: flex;
+  gap: 3px;
+  max-width: 200px;
+}
+
+.round-progress__segment {
+  flex: 1;
+  height: 6px;
+  background: var(--color-divider);
+  border-radius: var(--radius-pill);
+}
+
+.round-progress__segment--played {
+  background: var(--game-base);
+}
+
+/* GameTile */
+/* Needs data-game on itself. */
+.game-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: 100%;
+  padding: var(--space-4) var(--space-6);
+  background: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: border-color var(--duration-fast);
+}
+
+.game-tile:hover {
+  border-color: var(--color-ink);
+}
+
+.game-tile__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.game-tile__name {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heavy);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-heading);
+  overflow-wrap: anywhere;
+}
+
+.game-tile__status {
+  color: var(--color-text-soft);
+  font-size: var(--text-sm);
+}
+
+.game-tile__detail {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.game-tile .round-progress {
+  margin: var(--space-1) 0;
+}
+
+/* ColorPicker */
+.color-picker {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.color-picker__legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.color-picker__options {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.color-picker__option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.color-picker__swatch {
+  width: var(--height-md);
+  height: var(--height-lg);
+  background: var(--game-base);
+  border: 3px solid var(--color-surface);
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 1px var(--color-border-control);
+}
+
+.color-picker__input:checked + .color-picker__swatch {
+  box-shadow: 0 0 0 3px var(--color-ink);
+}
+
+.color-picker__input:checked ~ .color-picker__name {
+  font-weight: var(--weight-heavy);
+}
+
+.color-picker__input:focus-visible + .color-picker__swatch {
+  outline: 3px solid var(--color-link);
+  outline-offset: 5px;
+}
+
+/* LiveBadge */
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--height-sm);
+  padding: 0 var(--space-4);
+  background: var(--color-live-bg);
+  border-radius: var(--radius-pill);
+  color: var(--color-live-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.live-badge__dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  background: var(--color-live);
+  border-radius: 50%;
+}
+
+.live-badge--offline {
+  background: var(--color-divider);
+  color: var(--color-text-soft);
+}
+
+.live-badge--offline .live-badge__dot {
+  background: var(--color-text-muted);
+}
+
+/* WinnerBanner */
+/* Needs data-game on itself or a parent. */
+.winner-banner {
+  padding: var(--space-6);
+  background: var(--game-base);
+  border-radius: var(--radius-panel);
+  color: var(--game-ink);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heavy);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-heading);
+  overflow-wrap: anywhere;
+}
+
+/* InlineForm */
+.inline-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.inline-form__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+/* Lines the button up with the input, below the field's label. */
+.inline-form:not(.inline-form--stacked) .inline-form__buttons {
+  min-height: var(--height-lg);
+  margin-top: calc(var(--text-sm) * var(--leading-body) + var(--space-2));
+}
+
+.inline-form--stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ScoreForm */
+.score-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Standings */
+/* Needs data-game on a parent. */
+.standings__progress {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.standings__list:focus-visible {
+  outline: none;
+}
+
+.standings__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: var(--border-thin) solid var(--color-divider);
+}
+
+.standings__row--changed {
+  animation: standings-highlight calc(3 * var(--duration-highlight)) ease-in;
+}
+
+@keyframes standings-highlight {
+  from {
+    background: var(--game-soft);
+  }
+}
+
+.standings__rank {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-10);
+  height: var(--height-lg);
+  background: var(--color-page);
+  border-radius: var(--radius-control);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heavy);
+}
+
+.standings__rank--first {
+  background: var(--game-base);
+  color: var(--game-ink);
+}
+
+.standings__player {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.standings__name {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heavy);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.standings__note {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.standings__points {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.standings__total {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heavy);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.standings__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.standings__editor {
+  flex: 1 1 100%;
+}
+
+.standings__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.standings__confirm p {
+  flex: 1 1 100%;
+  overflow-wrap: anywhere;
+}
+
+/* RoundTable */
+/* Needs data-game on a parent. */
+.round-table__scroller {
+  overflow-x: auto;
+}
+
+.round-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.round-table th,
+.round-table td {
+  min-width: 64px;
+  padding: var(--space-1);
+  border-bottom: var(--border-thin) solid var(--color-divider);
+  text-align: right;
+}
+
+.round-table thead th {
+  padding-block: var(--space-2);
+  border-bottom: var(--border-strong) solid var(--color-ink);
+  font-weight: var(--weight-heavy);
+  padding-inline: var(--space-3);
+  line-height: 1.2;
+  vertical-align: bottom;
+}
+
+.round-table tfoot :is(th, td) {
+  padding: var(--space-3);
+  border-top: var(--border-strong) solid var(--color-ink);
+  border-bottom: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heavy);
+}
+
+/* Stays visible while the players scroll sideways. */
+.round-table .round-table__round {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding-left: 0;
+  background: var(--color-surface);
+  font-weight: var(--weight-semibold);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.round-table__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-right: var(--space-2);
+  min-height: var(--height-lg);
+}
+
+/* Lines up with the scores, which have padding of their own. */
+.round-table__row--next td,
+.round-table__row--upcoming td {
+  padding-inline: var(--space-3);
+}
+
+.round-table__row--upcoming {
+  color: var(--color-text-muted);
+}
+
+.round-table__cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 56px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+  line-height: 1.3;
+}
+
+.round-table__cell--best {
+  background: var(--game-soft);
+}
+
+.round-table__cell--best .round-table__score {
+  font-weight: var(--weight-heavy);
+}
+
+.round-table__score {
+  font-weight: var(--weight-semibold);
+}
+
+.round-table__note {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+}
+
+/* Utility */
+/* Hidden on screen, still read by screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+
+<style id="docs">
+.doc-page { max-width: var(--width-page); margin: 0 auto; padding: var(--space-10) var(--space-6) var(--space-16); }
+.doc-page h1 { margin: 0; font-size: var(--text-display); font-weight: 800; line-height: 1; letter-spacing: var(--tracking-display); }
+.doc-page h2 { margin: var(--space-16) 0 var(--space-4); font-size: var(--text-2xl); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+.doc-page h3:not(.panel__title) { margin: var(--space-8) 0 var(--space-3); font-size: var(--text-lg); font-weight: 800; line-height: 1.2; }
+.doc-lead { max-width: 65ch; margin: var(--space-4) 0 0; color: var(--color-text-soft); }
+.doc-note { max-width: 70ch; margin: 0 0 var(--space-4); color: var(--color-text-soft); }
+.doc-nav { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin-top: var(--space-6); }
+.doc-nav a { color: var(--color-link); padding: var(--space-2) 0; }
+.doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--space-6) var(--space-4); }
+.doc-chip { height: 64px; margin-bottom: var(--space-2); border: 1px solid var(--color-border-control); border-radius: var(--radius-control); }
+.doc-name { display: block; font: 13px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.doc-value { display: block; font-size: 14px; color: var(--color-text-muted); }
+.doc-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--space-4); }
+.doc-game { overflow: hidden; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-control); }
+.doc-game > div { padding: var(--space-3) var(--space-4); }
+.doc-row { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: var(--space-4); align-items: center; padding: var(--space-3) 0; border-top: 1px solid var(--color-border); }
+.doc-bar { height: 16px; background: var(--color-ink); }
+.doc-box { width: 96px; height: 56px; background: var(--color-surface); border: 2px solid var(--color-ink); }
+.doc-demo { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; padding: var(--space-6) 0; }
+.doc-demo--fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; gap: var(--space-6); }
+.doc-scroll table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.doc-scroll th, .doc-scroll td { padding: var(--space-2) var(--space-3) var(--space-2) 0; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+.doc-page details { margin-top: var(--space-4); }
+.doc-page summary { padding: var(--space-2) 0; color: var(--color-link); font-weight: 600; cursor: pointer; }
+.doc-page pre { margin: var(--space-2) 0 0; padding: var(--space-4); overflow-x: auto; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-control); font: 13px/1.6 ui-monospace, Consolas, monospace; }
+.doc-scroll { overflow-x: auto; }
+@media (max-width: 560px) { .doc-row { grid-template-columns: 1fr; gap: var(--space-1); } }
+</style>
+</head>
+<body>
+<div class="doc-page">
+
+<header>
+  <h1>Chrüter Uno design reference</h1>
+  <p class="doc-lead">Design tokens and components for the Uno tournament tracker. The styles in this file are the reference to build from. The comment at the top of the source explains how to use them.</p>
+  <nav class="doc-nav" aria-label="Sections">
+    <a href="#colours">Colours</a><a href="#type">Type</a><a href="#spacing">Spacing and shape</a>
+    <a href="#button">Button</a><a href="#textfield">TextField</a><a href="#formerror">FormError</a><a href="#panel">Panel</a><a href="#toast">Toast</a>
+    <a href="#gamecard">GameCard</a><a href="#roundprogress">RoundProgress</a><a href="#gametile">GameTile</a><a href="#colorpicker">ColorPicker</a>
+    <a href="#livebadge">LiveBadge</a><a href="#winnerbanner">WinnerBanner</a><a href="#inlineform">InlineForm</a><a href="#scoreform">ScoreForm</a><a href="#standings">Standings</a><a href="#roundtable">RoundTable</a>
+  </nav>
+</header>
+
+<main>
+<section id="colours">
+  <h2>Colours</h2>
+  <h3>Neutrals</h3>
+  <div class="doc-grid">
+    <div data-swatch="--color-page"></div>
+    <div data-swatch="--color-surface"></div>
+    <div data-swatch="--color-ink"></div>
+    <div data-swatch="--color-ink-hover"></div>
+    <div data-swatch="--color-text-soft"></div>
+    <div data-swatch="--color-text-muted"></div>
+    <div data-swatch="--color-border"></div>
+    <div data-swatch="--color-border-control"></div>
+    <div data-swatch="--color-divider"></div>
+  </div>
+  <h3>Meaning</h3>
+  <div class="doc-grid">
+    <div data-swatch="--color-link"></div>
+    <div data-swatch="--color-error"></div>
+    <div data-swatch="--color-live"></div>
+    <div data-swatch="--color-live-bg"></div>
+    <div data-swatch="--color-live-text"></div>
+  </div>
+  <h3>Game colours</h3>
+  <p class="doc-note">Each game has one colour. Set <code>data-game</code> on a wrapper and use the <code>--game-*</code> tokens inside it.</p>
+  <div class="doc-games">
+    <div class="doc-game" data-game="red" data-game-sample></div>
+    <div class="doc-game" data-game="yellow" data-game-sample></div>
+    <div class="doc-game" data-game="green" data-game-sample></div>
+    <div class="doc-game" data-game="blue" data-game-sample></div>
+  </div>
+</section>
+
+<section id="type">
+  <h2>Type</h2>
+  <p class="doc-note">Bricolage Grotesque throughout: 400 for body text, 600 for labels and buttons, 800 for headings and scores.</p>
+  <div data-type="--text-display" data-weight="800">Your games</div>
+  <div data-type="--text-2xl" data-weight="800">126</div>
+  <div data-type="--text-xl" data-weight="800">Create a game</div>
+  <div data-type="--text-lg" data-weight="800">Round by round</div>
+  <div data-type="--text-md" data-weight="400">Everyone with the code sees the scores change.</div>
+  <div data-type="--text-sm" data-weight="600">Game name</div>
+  <div data-type="--text-xs" data-weight="400">18 points behind the leader</div>
+</section>
+
+<section id="spacing">
+  <h2>Spacing and shape</h2>
+  <h3>Spacing</h3>
+  <div data-space="--space-1"></div><div data-space="--space-2"></div><div data-space="--space-3"></div><div data-space="--space-4"></div>
+  <div data-space="--space-6"></div><div data-space="--space-8"></div><div data-space="--space-10"></div><div data-space="--space-16"></div>
+  <h3>Corner radius</h3>
+  <div class="doc-grid">
+    <div data-radius="--radius-control"></div><div data-radius="--radius-toast"></div><div data-radius="--radius-panel"></div><div data-radius="--radius-pill"></div>
+  </div>
+  <h3>Control heights</h3>
+  <div data-space="--height-sm"></div><div data-space="--height-md"></div><div data-space="--height-lg"></div>
+</section>
+
+<section id="button">
+  <h2>Button</h2>
+  <p class="doc-note">Use one primary button per form or panel. Use a real <code>button</code> for actions, and a link for navigation.</p>
+  <div class="doc-scroll"><table>
+    <thead><tr><th scope="col">Prop</th><th scope="col">Values</th><th scope="col">Use</th></tr></thead>
+    <tbody>
+      <tr><td><code>variant</code></td><td><code>primary</code></td><td>Main action: Join game, Save round</td></tr>
+      <tr><td></td><td><code>outline</code></td><td>Secondary action: All games</td></tr>
+      <tr><td></td><td><code>pill</code></td><td>Small action beside a badge: Copy join code</td></tr>
+      <tr><td></td><td><code>link</code></td><td>Low-priority action: Or create a new game</td></tr>
+      <tr><td><code>block</code></td><td>boolean</td><td>Fills the width of its container</td></tr>
+      <tr><td><code>icon</code></td><td>SVG, optional</td><td>18px, before the label</td></tr>
+      <tr><td><code>href</code></td><td>string, optional</td><td>Renders a link that looks like a button, for navigation</td></tr>
+      <tr><td><code>disabled</code></td><td>boolean</td><td>While a save is in progress</td></tr>
+    </tbody>
+  </table></div>
+  <div class="doc-demo" data-example="Button">
+    <button type="button" class="button button--primary">Join game</button>
+    <button type="button" class="button button--primary" disabled>Saving round 7</button>
+    <a class="button button--outline" href="#/">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      All games
+    </a>
+    <button type="button" class="button button--pill">Copy join code KX4P</button>
+    <button type="button" class="button button--link">Or create a new game</button>
+  </div>
+</section>
+
+<section id="textfield">
+  <h2>TextField</h2>
+  <p class="doc-note">When a field is invalid, set <code>aria-invalid="true"</code> and point <code>aria-describedby</code> at the error message.</p>
+  <div class="doc-scroll"><table>
+    <thead><tr><th scope="col">Prop</th><th scope="col">Values</th><th scope="col">Use</th></tr></thead>
+    <tbody>
+      <tr><td><code>variant</code></td><td><code>text</code></td><td>Game name, player name</td></tr>
+      <tr><td></td><td><code>code</code></td><td>4-character join code</td></tr>
+      <tr><td></td><td><code>number</code></td><td>Round scores: whole numbers, 0 or more</td></tr>
+      <tr><td><code>label</code></td><td>string, required</td><td>Always visible; a placeholder doesn't replace it</td></tr>
+      <tr><td><code>inline</code></td><td>boolean</td><td>Label beside the input, for score entry rows</td></tr>
+      <tr><td><code>help</code>, <code>error</code></td><td>string, optional</td><td>Text below the input</td></tr>
+    </tbody>
+  </table></div>
+  <div class="doc-demo doc-demo--fields" data-example="TextField">
+    <div class="field">
+      <label class="field__label" for="game-name">Game name</label>
+      <input class="field__input" id="game-name" type="text" placeholder="e.g. Table 3, semi-final" aria-describedby="game-name-help">
+      <p class="field__help" id="game-name-help">Players see this name when they join.</p>
+    </div>
+    <div class="field">
+      <label class="field__label" for="join-code">Game code</label>
+      <input class="field__input field__input--code" id="join-code" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KX4P">
+    </div>
+    <div class="field field--inline">
+      <label class="field__label" for="score-mira">Mira</label>
+      <input class="field__input field__input--number" id="score-mira" type="number" inputmode="numeric" min="0" step="1" value="18">
+    </div>
+    <div class="field">
+      <label class="field__label" for="join-code-invalid">Game code</label>
+      <input class="field__input field__input--code" id="join-code-invalid" type="text" maxlength="4" value="AB12" aria-invalid="true" aria-describedby="join-code-error">
+      <p class="form-error" id="join-code-error" role="alert">No game uses code AB12. Check the code with your host.</p>
+    </div>
+  </div>
+</section>
+
+<section id="formerror">
+  <h2>FormError</h2>
+  <p class="doc-note">Say what is wrong and how to fix it. Place it under the field, or above the submit button when it covers the whole form. It has <code>role="alert"</code> and stays on the page while empty.</p>
+  <div class="doc-demo" data-example="FormError">
+    <p class="form-error" role="alert">Enter a whole number of 0 or more for Jonas.</p>
+  </div>
+</section>
+
+<section id="panel">
+  <h2>Panel</h2>
+  <p class="doc-note">Use <code>default</code> to group information and <code>emphasis</code> for the one panel where people need to act. Don't put a panel inside another panel.</p>
+  <div class="doc-scroll"><table>
+    <thead><tr><th scope="col">Prop</th><th scope="col">Values</th><th scope="col">Use</th></tr></thead>
+    <tbody>
+      <tr><td><code>variant</code></td><td><code>default</code>, <code>emphasis</code></td><td>Thin or thick border</td></tr>
+      <tr><td><code>title</code></td><td>string</td><td>Heading, linked with <code>aria-labelledby</code></td></tr>
+      <tr><td><code>description</code></td><td>string, optional</td><td>One or two sentences</td></tr>
+      <tr><td><code>children</code></td><td>content</td><td>Panel body</td></tr>
+    </tbody>
+  </table></div>
+  <div class="doc-demo doc-demo--fields" data-example="Panel">
+    <section class="panel" aria-labelledby="panel-default-title">
+      <h3 class="panel__title" id="panel-default-title">All 10 rounds played</h3>
+      <p class="panel__description">The scores are final. Start a new game from the games list.</p>
+    </section>
+    <section class="panel panel--emphasis" aria-labelledby="panel-emphasis-title">
+      <h3 class="panel__title" id="panel-emphasis-title">Scores for round 7 of 10</h3>
+      <p class="panel__description">Whoever went out scores 0.</p>
+      <div class="panel__body">
+        <div class="field field--inline">
+          <label class="field__label" for="panel-score">Jonas</label>
+          <input class="field__input field__input--number" id="panel-score" type="number" inputmode="numeric" min="0" step="1" placeholder="0">
+        </div>
+        <button type="button" class="button button--primary button--block">Save round 7</button>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section id="toast">
+  <h2>Toast</h2>
+  <p class="doc-note">Confirms a finished action, using the same verb as the button. Keep the <code>role="status"</code> region on the page and add the message to it, so screen readers announce it.</p>
+  <div class="doc-demo" data-example="Toast">
+    <div class="toast-region" role="status">
+      <p class="toast">Round 7 saved. Everyone watching this game sees the new scores.</p>
+    </div>
+  </div>
+</section>
+
+<section id="gamecard">
+  <h2>GameCard</h2>
+  <p class="doc-note">The colour and code of a game. It is decorative, so the code must also appear as text nearby. Sizes: <code>small</code>, <code>large</code>.</p>
+  <div class="doc-demo" data-example="GameCard">
+    <span class="game-card game-card--small" data-game="blue" aria-hidden="true"><span class="game-card__code">KX4P</span></span>
+    <span class="game-card game-card--large" data-game="yellow" aria-hidden="true"><span class="game-card__code">W9LD</span></span>
+  </div>
+</section>
+
+<section id="roundprogress">
+  <h2>RoundProgress</h2>
+  <p class="doc-note">One segment per round, filled once the round is saved. It is decorative, so say the progress in text nearby.</p>
+  <div data-example="RoundProgress" data-game="blue">
+    <span class="round-progress" aria-hidden="true">
+      <span class="round-progress__segment round-progress__segment--played"></span>
+      <span class="round-progress__segment round-progress__segment--played"></span>
+      <span class="round-progress__segment round-progress__segment--played"></span>
+      <span class="round-progress__segment round-progress__segment--played"></span>
+      <span class="round-progress__segment round-progress__segment--played"></span>
+      <span class="round-progress__segment round-progress__segment--played"></span>
+      <span class="round-progress__segment"></span>
+      <span class="round-progress__segment"></span>
+      <span class="round-progress__segment"></span>
+      <span class="round-progress__segment"></span>
+    </span>
+  </div>
+</section>
+
+<section id="gametile">
+  <h2>GameTile</h2>
+  <p class="doc-note">A link to one game in the dashboard list. The whole tile is clickable.</p>
+  <div style="max-width: 420px" data-example="GameTile">
+    <a class="game-tile" href="#gametile" data-game="blue">
+      <span class="game-card game-card--small" data-game="blue" aria-hidden="true"><span class="game-card__code">KX4P</span></span>
+      <span class="game-tile__content">
+        <span class="game-tile__name">Friday final</span>
+        <span class="game-tile__status">Round 7 of 10 next</span>
+        <span class="round-progress" aria-hidden="true">
+          <span class="round-progress__segment round-progress__segment--played"></span>
+          <span class="round-progress__segment round-progress__segment--played"></span>
+          <span class="round-progress__segment round-progress__segment--played"></span>
+          <span class="round-progress__segment round-progress__segment--played"></span>
+          <span class="round-progress__segment round-progress__segment--played"></span>
+          <span class="round-progress__segment round-progress__segment--played"></span>
+          <span class="round-progress__segment"></span>
+          <span class="round-progress__segment"></span>
+          <span class="round-progress__segment"></span>
+          <span class="round-progress__segment"></span>
+        </span>
+        <span class="game-tile__detail">Mira leads with 58 points</span>
+        <span class="game-tile__detail">Code KX4P, 5 players</span>
+      </span>
+    </a>
+  </div>
+</section>
+
+<section id="colorpicker">
+  <h2>ColorPicker</h2>
+  <p class="doc-note">A radio group for the colour of a game. The names are always visible, so the choice doesn't depend on seeing colour.</p>
+  <div data-example="ColorPicker">
+    <fieldset class="color-picker">
+      <legend class="color-picker__legend">Card colour</legend>
+      <div class="color-picker__options">
+        <label class="color-picker__option" data-game="red">
+          <input class="color-picker__input visually-hidden" type="radio" name="color" value="red" checked>
+          <span class="color-picker__swatch"></span>
+          <span class="color-picker__name">Red</span>
+        </label>
+        <label class="color-picker__option" data-game="yellow">
+          <input class="color-picker__input visually-hidden" type="radio" name="color" value="yellow">
+          <span class="color-picker__swatch"></span>
+          <span class="color-picker__name">Yellow</span>
+        </label>
+        <label class="color-picker__option" data-game="green">
+          <input class="color-picker__input visually-hidden" type="radio" name="color" value="green">
+          <span class="color-picker__swatch"></span>
+          <span class="color-picker__name">Green</span>
+        </label>
+        <label class="color-picker__option" data-game="blue">
+          <input class="color-picker__input visually-hidden" type="radio" name="color" value="blue">
+          <span class="color-picker__swatch"></span>
+          <span class="color-picker__name">Blue</span>
+        </label>
+      </div>
+    </fieldset>
+  </div>
+</section>
+
+<section id="livebadge">
+  <h2>LiveBadge</h2>
+  <p class="doc-note">Shows whether scores update by themselves, or the connection is being (re)opened.</p>
+  <div class="doc-demo" data-example="LiveBadge">
+    <span class="live-badge"><span class="live-badge__dot" aria-hidden="true"></span><span>Updates live</span></span>
+    <span class="live-badge live-badge--offline"><span class="live-badge__dot" aria-hidden="true"></span><span>Connecting…</span></span>
+  </div>
+</section>
+
+<section id="winnerbanner">
+  <h2>WinnerBanner</h2>
+  <p class="doc-note">Shown once round 10 is saved. After a tie, all winners are named.</p>
+  <div data-example="WinnerBanner">
+    <p class="winner-banner" data-game="yellow">Rafa and Jo win with 81 points</p>
+  </div>
+</section>
+
+<section id="inlineform">
+  <h2>InlineForm</h2>
+  <p class="doc-note">A form with one field: opening a game by code, joining, and adding or renaming a player. With a cancel button, use <code>inline-form--stacked</code>.</p>
+  <div style="max-width: 420px" data-example="InlineForm">
+    <form class="inline-form" onsubmit="return false">
+      <div class="field">
+        <label class="field__label" for="inline-name">Your name</label>
+        <input class="field__input field__input--text" id="inline-name" type="text" maxlength="20">
+      </div>
+      <div class="inline-form__buttons"><button type="submit" class="button button--primary">Join game</button></div>
+    </form>
+  </div>
+</section>
+
+<section id="scoreform">
+  <h2>ScoreForm</h2>
+  <p class="doc-note">One inline number field per player in an emphasis panel, for a new round or a correction. See the second example under <a href="#panel">Panel</a>. A correction adds an outline "Cancel" button below "Save changes".</p>
+</section>
+
+<section id="standings">
+  <h2>Standings</h2>
+  <p class="doc-note">Only first place uses the game colour. A row lights up briefly when its total changes, through <code>standings__row--changed</code>. Until round 1 is saved, there are no ranks or totals, and the creator sees pill buttons to rename and remove players.</p>
+  <div data-example="Standings" data-game="blue">
+    <section class="panel" aria-labelledby="standings-title">
+      <h3 class="panel__title" id="standings-title">Standings</h3>
+      <div class="panel__body">
+        <p class="standings__progress">2 of 10 rounds played</p>
+        <ol class="standings__list">
+          <li class="standings__row">
+            <span class="standings__rank standings__rank--first">1</span>
+            <div class="standings__player"><span class="standings__name">Mira (you)</span><span class="standings__note">Leading</span></div>
+            <div class="standings__points"><span class="standings__total">18</span><span class="standings__note">18 in round 2</span></div>
+          </li>
+          <li class="standings__row">
+            <span class="standings__rank">2</span>
+            <div class="standings__player"><span class="standings__name">Jonas</span><span class="standings__note">5 points behind</span></div>
+            <div class="standings__points"><span class="standings__total">23</span><span class="standings__note">0 in round 2</span></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section id="roundtable">
+  <h2>RoundTable</h2>
+  <p class="doc-note">Always 10 rows. The best score of each round is highlighted. The table scrolls sideways when there are many players, and the first column stays in view. Only the creator sees the edit buttons.</p>
+  <div data-example="RoundTable" data-game="blue">
+    <section class="panel" aria-labelledby="rounds-title">
+      <h3 class="panel__title" id="rounds-title">Round by round</h3>
+      <div class="panel__body">
+        <div class="round-table__scroller" role="region" tabindex="0" aria-label="Scores of every round">
+          <table class="round-table">
+            <thead><tr><th class="round-table__round" scope="col">Round</th><th scope="col">Mira</th><th scope="col">Jonas</th></tr></thead>
+            <tbody>
+              <tr class="round-table__row round-table__row--played">
+                <th class="round-table__round" scope="row"><span class="round-table__label">Round 1 <button type="button" class="button button--link" aria-label="Edit round 1">Edit</button></span></th>
+                <td><span class="round-table__cell round-table__cell--best"><span class="round-table__score">0</span><span class="round-table__note">= 0</span></span></td>
+                <td><span class="round-table__cell"><span class="round-table__score">23</span><span class="round-table__note">= 23</span></span></td>
+              </tr>
+              <tr class="round-table__row round-table__row--next">
+                <th class="round-table__round" scope="row"><span class="round-table__label">Round 2 <span class="round-table__note">next</span></span></th>
+                <td>–</td><td>–</td>
+              </tr>
+              <tr class="round-table__row round-table__row--upcoming">
+                <th class="round-table__round" scope="row"><span class="round-table__label">Round 3</span></th>
+                <td>–</td><td>–</td>
+              </tr>
+            </tbody>
+            <tfoot><tr><th class="round-table__round" scope="row">Total</th><td>0</td><td>23</td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+/* Documentation only: fills in token values and shows example markup. Do not port. */
+const css = getComputedStyle(document.documentElement);
+const val = (name) => css.getPropertyValue(name).trim();
+const caption = (name) => `<span class="doc-name">${name}</span><span class="doc-value">${val(name)}</span>`;
+const each = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
+
+each('[data-swatch]', (el) => {
+  const n = el.dataset.swatch;
+  el.innerHTML = `<div class="doc-chip" style="background: var(${n})"></div>${caption(n)}`;
+});
+each('[data-game-sample]', (el) => {
+  const g = el.dataset.game;
+  el.innerHTML = [['base', 'background: var(--game-base); color: var(--game-ink)'], ['ink', 'background: var(--game-base); color: var(--game-ink)'], ['text', 'color: var(--game-text)'], ['soft', 'background: var(--game-soft)']]
+    .map(([k, style]) => `<div style="${style}"><span class="doc-name">--${g}-${k}</span><span style="font-size: 14px">${val(`--${g}-${k}`)}</span></div>`).join('');
+});
+each('[data-type]', (el) => {
+  const n = el.dataset.type, w = el.dataset.weight, text = el.textContent;
+  el.className = 'doc-row';
+  el.innerHTML = `<div>${caption(n)}</div><div style="font-size: var(${n}); font-weight: ${w}; line-height: 1.15">${text}</div>`;
+});
+each('[data-space]', (el) => {
+  const n = el.dataset.space;
+  el.className = 'doc-row';
+  el.innerHTML = `<div>${caption(n)}</div><div class="doc-bar" style="width: var(${n})"></div>`;
+});
+each('[data-radius]', (el) => {
+  const n = el.dataset.radius;
+  el.innerHTML = `<div class="doc-box" style="border-radius: var(${n}); margin-bottom: 8px"></div>${caption(n)}`;
+});
+each('[data-example]', (el) => {
+  const lines = el.innerHTML.replace(/^\s*\n|\s+$/g, '').split('\n');
+  const indent = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length));
+  const box = document.createElement('details');
+  box.innerHTML = `<summary>Show ${el.dataset.example} markup</summary><pre tabindex="0"><code></code></pre>`;
+  box.querySelector('code').textContent = lines.map((l) => l.slice(indent)).join('\n');
+  el.after(box);
+});
+</script>
+</body>
+</html>
