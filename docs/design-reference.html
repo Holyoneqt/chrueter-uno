@@ -110,6 +110,36 @@
 [data-game="yellow"] { --game-base: var(--yellow-base); --game-ink: var(--yellow-ink); --game-text: var(--yellow-text); --game-soft: var(--yellow-soft); }
 [data-game="green"]  { --game-base: var(--green-base);  --game-ink: var(--green-ink);  --game-text: var(--green-text);  --game-soft: var(--green-soft); }
 [data-game="blue"]   { --game-base: var(--blue-base);   --game-ink: var(--blue-ink);   --game-text: var(--blue-text);   --game-soft: var(--blue-soft); }
+
+/* Big screens: the sizes above, drawn for 1280 × 720 and scaled to the size of the screen. */
+@media (min-width: 860px) and (min-aspect-ratio: 4/3) {
+  [data-scale="screen"] {
+    --screen-px: min(100vw / 1280, 100dvh / 720);
+    --text-xs: calc(14 * var(--screen-px));
+    --text-sm: calc(15 * var(--screen-px));
+    --text-md: calc(17 * var(--screen-px));
+    --text-lg: calc(22 * var(--screen-px));
+    --text-xl: calc(26 * var(--screen-px));
+    --text-2xl: calc(36 * var(--screen-px));
+    --space-1: calc(4 * var(--screen-px));
+    --space-2: calc(8 * var(--screen-px));
+    --space-3: calc(12 * var(--screen-px));
+    --space-4: calc(16 * var(--screen-px));
+    --space-6: calc(24 * var(--screen-px));
+    --space-8: calc(32 * var(--screen-px));
+    --space-10: calc(40 * var(--screen-px));
+    --space-16: calc(64 * var(--screen-px));
+    --radius-control: calc(10 * var(--screen-px));
+    --radius-toast: calc(12 * var(--screen-px));
+    --radius-panel: calc(18 * var(--screen-px));
+    --border-thin: calc(1 * var(--screen-px));
+    --border-strong: calc(2 * var(--screen-px));
+    --height-sm: calc(36 * var(--screen-px));
+    --height-md: calc(44 * var(--screen-px));
+    --height-lg: calc(52 * var(--screen-px));
+    --text-display: calc(44 * var(--screen-px));
+  }
+}
 </style>
 
 <style id="components">
@@ -618,6 +648,130 @@ body { margin: 0; background: var(--color-page); color: var(--color-ink); font-f
   white-space: nowrap;
 }
 
+/* Fit variants, for the presentation view */
+/* Fills the height it is given. The body gets what the title leaves. */
+@media (min-width: 860px) and (min-aspect-ratio: 4/3) {
+  .panel--fit {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .panel--fit .panel__body {
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+/* On a big screen all players fit in the height, so sizes depend on --player-count. */
+@media (min-width: 860px) and (min-aspect-ratio: 4/3) {
+  .standings__list--fit {
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+  }
+
+  .standings__list--fit .standings__row {
+    flex-wrap: nowrap;
+    height: min(2 * var(--height-lg), 100cqh / var(--player-count));
+    padding: 0;
+  }
+
+  .standings__list--fit .standings__rank {
+    height: min(var(--height-lg), 75cqh / var(--player-count));
+    font-size: min(var(--text-lg), 45cqh / var(--player-count));
+  }
+
+  .standings__list--fit .standings__name {
+    font-size: min(var(--text-xl), 30cqh / var(--player-count));
+  }
+
+  .standings__list--fit .standings__note {
+    font-size: min(var(--text-sm), 26cqh / var(--player-count));
+    line-height: 1.2;
+  }
+
+  .standings__list--fit .standings__total {
+    font-size: min(var(--text-2xl), 55cqh / var(--player-count));
+  }
+}
+
+/* On a big screen the whole table fits: text is limited by the row height (cqh) and by the
+   column width (cqi per player). The running total moves next to the score. */
+@media (min-width: 860px) and (min-aspect-ratio: 4/3) {
+  .round-table__scroller--fit {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    container-type: size;
+  }
+
+  .round-table--fit {
+    height: 100%;
+    table-layout: fixed;
+    font-size: 3.4cqh;
+    line-height: 1.2;
+  }
+
+  .round-table--fit tbody :is(th, td) {
+    height: 8cqh; /* The same before and after a round is played. */
+    padding: 0;
+  }
+
+  .round-table--fit thead :is(th, td) {
+    padding: 0 var(--space-1) 1cqh;
+    font-size: min(3.4cqh, 12cqi / var(--player-count));
+  }
+
+  .round-table--fit tfoot :is(th, td) {
+    padding-block: 1cqh 0;
+    font-size: min(5.5cqh, 28cqi / var(--player-count));
+  }
+
+  .round-table--fit tfoot .round-table__round {
+    font-size: min(3cqh, 2cqi);
+  }
+
+  .round-table--fit .round-table__round {
+    width: 5.5cqi;
+    padding-right: var(--space-2);
+  }
+
+  .round-table--fit .round-table__player {
+    width: auto;
+    min-width: 0;
+  }
+
+  /* Two lines at most, because the standings show the full name. */
+  .round-table--fit .round-table__name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .round-table--fit .round-table__cell {
+    flex-direction: row;
+    gap: 0.4em;
+    align-items: baseline;
+    min-width: 0;
+    padding: 0.3cqh 0.4em;
+    font-size: min(3cqh, 12cqi / var(--player-count));
+    white-space: nowrap;
+  }
+
+  .round-table--fit .round-table__score {
+    font-size: 1.6em;
+  }
+
+  .round-table--fit .round-table__note {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 1em;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 </style>
 
@@ -993,7 +1147,7 @@ body { margin: 0; background: var(--color-page); color: var(--color-ink); font-f
 
 <section id="standings">
   <h2>Standings</h2>
-  <p class="doc-note">Only first place uses the game colour. A row lights up briefly when its total changes, through <code>standings__row--changed</code>. Until round 1 is saved, there are no ranks or totals, and the creator and the admin see pill buttons to rename and remove players.</p>
+  <p class="doc-note">Only first place uses the game colour. A row lights up briefly when its total changes, through <code>standings__row--changed</code>. Until round 1 is saved, there are no ranks or totals, and the creator and the admin see pill buttons to rename and remove players. The variant <code>standings__list--fit</code> fits all players into the height on a big screen; set <code>--player-count</code> on the list.</p>
   <div data-example="Standings" data-game="blue">
     <section class="panel" aria-labelledby="standings-title">
       <h3 class="panel__title" id="standings-title">Standings</h3>
@@ -1018,7 +1172,7 @@ body { margin: 0; background: var(--color-page); color: var(--color-ink); font-f
 
 <section id="roundtable">
   <h2>RoundTable</h2>
-  <p class="doc-note">Always 10 rows. The best score of each round is highlighted. The first column holds only the round number and is as narrow as possible. The player columns share the rest equally and alternate between light gray and white; set <code>--player-count</code> on the table. It scrolls sideways when there are many players, and the first column stays in view. Only the creator sees the last column, with the edit buttons.</p>
+  <p class="doc-note">Always 10 rows. The best score of each round is highlighted. The first column holds only the round number and is as narrow as possible. The player columns share the rest equally and alternate between light gray and white; set <code>--player-count</code> on the table. It scrolls sideways when there are many players, and the first column stays in view. Only the creator sees the last column, with the edit buttons. The variant <code>round-table--fit</code> fits the whole table on a big screen, with the running total next to the score.</p>
   <div data-example="RoundTable" data-game="blue">
     <section class="panel" aria-labelledby="rounds-title">
       <h3 class="panel__title" id="rounds-title">Scoreboard</h3>

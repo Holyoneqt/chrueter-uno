@@ -38,12 +38,13 @@ css/
 js/
   main.js           entry point: starts the router
   router.js         maps URL to view, handles mount and unmount
-  views/            home.js  game.js  admin.js  not-found.js
+  views/            home.js  game.js  presentation.js  admin.js  not-found.js
   components/       reusable UI, used by views
   services/         api.js: all data access  live-updates.js: subscriptions
   config.js         public Supabase address and key
   utils/            dom.js (element helper)  scoring.js (pure game rules)
                     text.js (wording)  error-messages.js  forms.js  constants.js
+                    wake-lock.js (keeps the screen on)
 assets/             app-icon.svg: favicon and header icon
 supabase/           schema.sql: tables, access rules, functions  tests.sql
                     changes/: numbered updates for the live database

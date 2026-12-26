@@ -37,6 +37,7 @@ Where the code in `design-reference.html` goes:
 |---|---|---|
 | `#/` | `home.js` | Code form, create form, games grouped by status |
 | `#/game/:code` | `game.js` | Game header, join panel, standings, score entry, round table |
+| `#/game/:code/present` | `presentation.js` | Standings and round table for a big screen, read-only |
 | `#/admin` | `admin.js` | Sign-in for the admin, or the button to sign out |
 | Anything else | `not-found.js` | Short message and a link home |
 
@@ -94,6 +95,8 @@ This is shortened; the real file supports every prop.
 
 ### Component list
 
+`panel`, `standings` and `round-table` have a `fit` variant for big screens, which fills the height it is given without scrolling. It works inside `data-scale="screen"`, which scales the size tokens to the screen. Both apply from 860px width in a 4:3 or wider window; below that the normal styles are used. The condition is repeated in each of these files, so change it everywhere.
+
 Base, built and specified in `design-reference.html`:
 
 | Component | Returns | `update` takes |
@@ -122,7 +125,7 @@ Game, built:
 | `score-form` | One score per player, for the next round or a correction |
 | `standings` | Ranked players; the creator and the admin rename and remove players here |
 | `round-table` | All 10 rounds with running totals; edit buttons for the creator and the admin |
-| `winner-banner` | Result after round 10 |
+| `winner-banner` | Result after round 10; `createWinnerAnnouncement` shows it when the game finishes |
 | `live-badge` | Shows whether live updates are arriving; `update(true)` while connected |
 
 Leave out the prototype's viewer count for now; it needs Supabase Presence.

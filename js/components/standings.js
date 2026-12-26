@@ -11,10 +11,15 @@ import { createPlayerNameForm } from './player-name-form.js';
  *
  * With `onRename(player, name)` and `onRemove(player)`, people who may manage the
  * game can change its players until round 1 is saved. Both return promises.
+ * Variants: default, fit (all players fit in the height given on a big screen).
  */
-export function createStandings({ onRename, onRemove }) {
+export function createStandings({ onRename, onRemove, variant = 'default' }) {
   const progress = el('p', { class: 'standings__progress' });
-  const list = el('ol', { class: 'standings__list', tabindex: -1, 'aria-label': 'Players' });
+  const list = el('ol', {
+    class: `standings__list standings__list--${variant}`,
+    tabindex: -1,
+    'aria-label': 'Players',
+  });
   let game = null;
   let totals = new Map();
   let editor = null; // The open rename or remove form: { playerId, element }
@@ -38,6 +43,7 @@ export function createStandings({ onRename, onRemove }) {
       length === 0 ? 'Not started yet' : `${length} of ${ROUNDS_PER_GAME} rounds played`;
 
     const standings = getStandings(game);
+    list.style.setProperty('--player-count', standings.length);
     const leaderCount = standings.filter(({ rank }) => rank === 1).length;
     replaceChildrenKeepingFocus(
       list,
@@ -141,7 +147,8 @@ export function createStandings({ onRename, onRemove }) {
     (findByFocusKey(list, getRenameKey(player)) ?? list).focus();
   }
 
-  return { element: createPanel({ title: 'Standings', children: [progress, list] }), update };
+  const element = createPanel({ title: 'Standings', variant, children: [progress, list] });
+  return { element, update };
 }
 
 function getRenameKey({ id }) {

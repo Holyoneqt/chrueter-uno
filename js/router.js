@@ -2,6 +2,7 @@ import * as admin from './views/admin.js';
 import * as game from './views/game.js';
 import * as home from './views/home.js';
 import * as notFound from './views/not-found.js';
+import * as presentation from './views/presentation.js';
 
 const APP_NAME = 'Chrüter Uno';
 
@@ -16,6 +17,12 @@ const routes = [
     view: game,
     params: ({ code }) => ({ code: code.toUpperCase() }),
     title: ({ code }) => `Game ${code}`,
+  },
+  {
+    pattern: /^\/game\/(?<code>[a-z0-9]+)\/present\/?$/i,
+    view: presentation,
+    params: ({ code }) => ({ code: code.toUpperCase() }),
+    title: ({ code }) => `Game ${code} on a big screen`,
   },
   {
     pattern: /^\/admin\/?$/,

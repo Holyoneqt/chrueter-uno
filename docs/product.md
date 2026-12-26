@@ -47,6 +47,16 @@ The prototype doesn't show this, so build it as follows:
 - Only the admin can delete a game, at the bottom of its page. Deleting asks first, removes the game with its players and scores for everyone, can't be undone, and returns to the list of games.
 - While signed in, the admin isn't recognised as a player, so there is no "(you)" and no "Join this game" panel. After signing out, the browser is the same visitor as before. Games created while signed in belong to that visitor.
 
+### Presentation view
+
+The prototype doesn't show this, so build it as follows:
+
+- "Show on a big screen" on the game page opens `#/game/:code/present`, meant for a TV or projector. Anyone can open it.
+- It shows the game's name and status, the join code, the standings and the scoreboard, and the winner after round 10. It updates in real time.
+- On a big screen everything fits without scrolling, whatever the number of rounds. Text gets smaller with more players, and is easiest to read with up to about 8.
+- It is read-only and the same for everyone: no edit buttons and no "(you)", even for the creator.
+- "Full screen" and "Back to game" are hidden in full screen. The screen stays on while the view is open, where the browser allows it.
+
 ### Correcting a round
 
 The prototype doesn't show this, so build it as follows:

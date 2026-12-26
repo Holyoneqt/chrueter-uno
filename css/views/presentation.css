@@ -1,0 +1,103 @@
+/* The app's own header and footer would only take space. */
+.shell:has(.presentation) {
+  max-width: none;
+  padding: 0;
+}
+
+.shell:has(.presentation) > :is(header, footer) {
+  display: none;
+}
+
+.presentation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-6);
+  font-size: var(--text-md);
+}
+
+.presentation__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.presentation__title {
+  flex: 1 1 min(100%, 360px);
+}
+
+.presentation__status {
+  margin-top: var(--space-1);
+  color: var(--color-text-soft);
+}
+
+.presentation__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.presentation__code {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: var(--game-base, var(--color-ink));
+  border-radius: var(--radius-control);
+  color: var(--game-ink, var(--color-surface));
+}
+
+.presentation__code strong {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-code);
+}
+
+.presentation__content,
+.presentation__columns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.presentation__content > .button {
+  align-self: flex-start;
+}
+
+/* Takes no space, but stays available to screen readers. */
+.presentation__content > [role='status']:empty {
+  position: absolute;
+}
+
+/* Same condition as data-scale="screen" in tokens.css: everything fits, nothing scrolls. */
+@media (min-width: 860px) and (min-aspect-ratio: 4/3) {
+  .presentation {
+    height: 100dvh;
+  }
+
+  .presentation__title {
+    flex: 1;
+  }
+
+  .presentation__content {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .presentation__columns {
+    display: grid;
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    min-height: 0;
+  }
+}
+
+@media (display-mode: fullscreen) {
+  .presentation__controls {
+    display: none;
+  }
+}

@@ -6,11 +6,12 @@ import { createPanel } from './panel.js';
 /**
  * All 10 rounds of a game. Pass every new version of the game to `update`.
  * With `onEditRound(number)`, people who may manage the game see an edit button for each saved round.
+ * Variants: default, fit (the whole table fits in the space given on a big screen).
  */
-export function createRoundTable({ onEditRound }) {
+export function createRoundTable({ onEditRound, variant = 'default' }) {
   // Scrolls sideways when there are many players. It stays in place, so its position is kept.
   const scroller = el('div', {
-    class: 'round-table__scroller',
+    class: `round-table__scroller round-table__scroller--${variant}`,
     role: 'region',
     tabindex: 0,
     'aria-label': 'Scores of every round',
@@ -21,7 +22,10 @@ export function createRoundTable({ onEditRound }) {
       scroller,
       el(
         'table',
-        { class: 'round-table', style: `--player-count: ${game.players.length}` },
+        {
+          class: `round-table round-table--${variant}`,
+          style: `--player-count: ${game.players.length}`,
+        },
         createHead(game),
         el('tbody', {}, ...getRoundRows(game).map((row) => createRow(row, game.canManage))),
         createFoot(game),
@@ -58,6 +62,7 @@ export function createRoundTable({ onEditRound }) {
 
   const element = createPanel({
     title: 'Scoreboard',
+    variant,
     children: [scroller],
   });
   return { element, update };
@@ -85,7 +90,13 @@ function createHead({ players, canManage }) {
         { class: 'round-table__round', scope: 'col' },
         el('span', { class: 'visually-hidden' }, 'Round'),
       ),
-      ...players.map(({ name }) => el('th', { class: 'round-table__player', scope: 'col' }, name)),
+      ...players.map(({ name }) =>
+        el(
+          'th',
+          { class: 'round-table__player', scope: 'col' },
+          el('span', { class: 'round-table__name' }, name),
+        ),
+      ),
       canManage && createEditCell(),
     ),
   );

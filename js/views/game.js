@@ -9,7 +9,7 @@ import { createRoundTable, getEditRoundKey } from '../components/round-table.js'
 import { createScoreForm } from '../components/score-form.js';
 import { createStandings } from '../components/standings.js';
 import { createToast } from '../components/toast.js';
-import { createWinnerBanner } from '../components/winner-banner.js';
+import { createWinnerAnnouncement } from '../components/winner-banner.js';
 import {
   addPlayer,
   deleteGame,
@@ -25,9 +25,7 @@ import { el, findByFocusKey, replaceChildrenKeepingFocus } from '../utils/dom.js
 import { describeUnknownCode, getErrorMessage } from '../utils/error-messages.js';
 import {
   getNextRound,
-  getStandings,
   getStatus,
-  getWinners,
   MIN_PLAYERS,
   ROUNDS_PER_GAME,
 } from '../utils/scoring.js';
@@ -87,7 +85,7 @@ export function mount(container, { code }) {
 /** Everything below the heading. `notify` shows a short confirmation. */
 function createGamePage({ code, color, liveBadge, notify }) {
   const note = el('p', { class: 'game__note' }, 'This game has already started, so you’re watching.');
-  const winner = el('div', { role: 'status' });
+  const winner = createWinnerAnnouncement();
   const actions = createActions({ code, notify, onCorrectionClosed: focusEditButton });
 
   const standings = createStandings({
@@ -127,7 +125,7 @@ function createGamePage({ code, color, liveBadge, notify }) {
     { class: 'game__page', 'data-game': color },
     createCodeBar({ code, color, liveBadge, notify }),
     note,
-    winner,
+    winner.element,
     el(
       'div',
       { class: 'game__columns' },
@@ -147,7 +145,7 @@ function createGamePage({ code, color, liveBadge, notify }) {
     note.hidden = gameStatus !== 'playing' || game.myPlayerId !== null || game.canManage;
     addPlayerPanel.hidden = !game.canManage || gameStatus !== 'waiting';
     deletePanel.hidden = !game.canDelete;
-    updateWinner(winner, game);
+    winner.update(game);
     actions.update(game);
     standings.update(game);
     roundTable.update(game);
@@ -172,6 +170,7 @@ function createCodeBar({ code, color, liveBadge, notify }) {
     createGameCard({ code, color, size: 'large' }),
     liveBadge.element,
     createButton({ label: `Copy join code ${code}`, variant: 'pill', onClick: copyCode }),
+    createButton({ label: 'Show on a big screen', variant: 'pill', href: `#/game/${code}/present` }),
   );
 }
 
@@ -208,22 +207,6 @@ function createDeletePanel({ code, notify }) {
     description: 'You see this because you’re signed in as admin. The game disappears for everyone.',
     children: [body],
   });
-}
-
-function updateWinner(container, game) {
-  const winners = getWinners(game);
-  if (winners.length === 0) {
-    container.replaceChildren();
-    return;
-  }
-
-  const banner = createWinnerBanner({
-    winners,
-    total: getStandings(game)[0].total,
-    color: game.color,
-  });
-  // Screen readers announce every replacement, so only replace it when the result changed.
-  if (container.textContent !== banner.textContent) container.replaceChildren(banner);
 }
 
 /**

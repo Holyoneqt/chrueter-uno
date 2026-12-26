@@ -113,3 +113,79 @@
   font-size: var(--text-xs);
   font-weight: var(--weight-regular);
 }
+
+/* On a big screen the whole table fits: text is limited by the row height (cqh) and by the
+   column width (cqi per player). The running total moves next to the score. */
+@media (min-width: 860px) and (min-aspect-ratio: 4/3) {
+  .round-table__scroller--fit {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    container-type: size;
+  }
+
+  .round-table--fit {
+    height: 100%;
+    table-layout: fixed;
+    font-size: 3.4cqh;
+    line-height: 1.2;
+  }
+
+  .round-table--fit tbody :is(th, td) {
+    height: 8cqh; /* The same before and after a round is played. */
+    padding: 0;
+  }
+
+  .round-table--fit thead :is(th, td) {
+    padding: 0 var(--space-1) 1cqh;
+    font-size: min(3.4cqh, 12cqi / var(--player-count));
+  }
+
+  .round-table--fit tfoot :is(th, td) {
+    padding-block: 1cqh 0;
+    font-size: min(5.5cqh, 28cqi / var(--player-count));
+  }
+
+  .round-table--fit tfoot .round-table__round {
+    font-size: min(3cqh, 2cqi);
+  }
+
+  .round-table--fit .round-table__round {
+    width: 5.5cqi;
+    padding-right: var(--space-2);
+  }
+
+  .round-table--fit .round-table__player {
+    width: auto;
+    min-width: 0;
+  }
+
+  /* Two lines at most, because the standings show the full name. */
+  .round-table--fit .round-table__name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .round-table--fit .round-table__cell {
+    flex-direction: row;
+    gap: 0.4em;
+    align-items: baseline;
+    min-width: 0;
+    padding: 0.3cqh 0.4em;
+    font-size: min(3cqh, 12cqi / var(--player-count));
+    white-space: nowrap;
+  }
+
+  .round-table--fit .round-table__score {
+    font-size: 1.6em;
+  }
+
+  .round-table--fit .round-table__note {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 1em;
+  }
+}

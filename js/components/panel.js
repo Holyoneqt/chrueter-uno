@@ -1,7 +1,7 @@
 import { el, uniqueId } from '../utils/dom.js';
 
 /**
- * Variants: default, emphasis.
+ * Variants: default, emphasis, fit (fills the height it is given on a big screen).
  * `children` is a list of elements for the panel body.
  */
 export function createPanel({ title, description, variant = 'default', children = [] }) {

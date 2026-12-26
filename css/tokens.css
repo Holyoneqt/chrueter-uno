@@ -80,3 +80,33 @@
 [data-game="yellow"] { --game-base: var(--yellow-base); --game-ink: var(--yellow-ink); --game-text: var(--yellow-text); --game-soft: var(--yellow-soft); }
 [data-game="green"]  { --game-base: var(--green-base);  --game-ink: var(--green-ink);  --game-text: var(--green-text);  --game-soft: var(--green-soft); }
 [data-game="blue"]   { --game-base: var(--blue-base);   --game-ink: var(--blue-ink);   --game-text: var(--blue-text);   --game-soft: var(--blue-soft); }
+
+/* Big screens: the sizes above, drawn for 1280 × 720 and scaled to the size of the screen. */
+@media (min-width: 860px) and (min-aspect-ratio: 4/3) {
+  [data-scale="screen"] {
+    --screen-px: min(100vw / 1280, 100dvh / 720);
+    --text-xs: calc(14 * var(--screen-px));
+    --text-sm: calc(15 * var(--screen-px));
+    --text-md: calc(17 * var(--screen-px));
+    --text-lg: calc(22 * var(--screen-px));
+    --text-xl: calc(26 * var(--screen-px));
+    --text-2xl: calc(36 * var(--screen-px));
+    --space-1: calc(4 * var(--screen-px));
+    --space-2: calc(8 * var(--screen-px));
+    --space-3: calc(12 * var(--screen-px));
+    --space-4: calc(16 * var(--screen-px));
+    --space-6: calc(24 * var(--screen-px));
+    --space-8: calc(32 * var(--screen-px));
+    --space-10: calc(40 * var(--screen-px));
+    --space-16: calc(64 * var(--screen-px));
+    --radius-control: calc(10 * var(--screen-px));
+    --radius-toast: calc(12 * var(--screen-px));
+    --radius-panel: calc(18 * var(--screen-px));
+    --border-thin: calc(1 * var(--screen-px));
+    --border-strong: calc(2 * var(--screen-px));
+    --height-sm: calc(36 * var(--screen-px));
+    --height-md: calc(44 * var(--screen-px));
+    --height-lg: calc(52 * var(--screen-px));
+    --text-display: calc(44 * var(--screen-px));
+  }
+}

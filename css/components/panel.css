@@ -29,3 +29,17 @@
   gap: var(--space-3);
   margin-top: var(--space-4);
 }
+
+/* Fills the height it is given. The body gets what the title leaves. */
+@media (min-width: 860px) and (min-aspect-ratio: 4/3) {
+  .panel--fit {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .panel--fit .panel__body {
+    flex: 1;
+    min-height: 0;
+  }
+}

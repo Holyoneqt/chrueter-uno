@@ -79,3 +79,36 @@
 .standings__editor {
   flex: 1 1 100%;
 }
+
+/* On a big screen all players fit in the height, so sizes depend on --player-count. */
+@media (min-width: 860px) and (min-aspect-ratio: 4/3) {
+  .standings__list--fit {
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+  }
+
+  .standings__list--fit .standings__row {
+    flex-wrap: nowrap;
+    height: min(2 * var(--height-lg), 100cqh / var(--player-count));
+    padding: 0;
+  }
+
+  .standings__list--fit .standings__rank {
+    height: min(var(--height-lg), 75cqh / var(--player-count));
+    font-size: min(var(--text-lg), 45cqh / var(--player-count));
+  }
+
+  .standings__list--fit .standings__name {
+    font-size: min(var(--text-xl), 30cqh / var(--player-count));
+  }
+
+  .standings__list--fit .standings__note {
+    font-size: min(var(--text-sm), 26cqh / var(--player-count));
+    line-height: 1.2;
+  }
+
+  .standings__list--fit .standings__total {
+    font-size: min(var(--text-2xl), 55cqh / var(--player-count));
+  }
+}
